@@ -448,7 +448,7 @@ void Simulator::add_ready(std::uint32_t slot, std::int64_t t) {
                 if (surgeq_full() && scenario_.params.shedding && !prot)
                     (void)shedIdx_.push(slot, Key3{j.keyK, -a.time, -id});
             }
-            if (surgeq_full() && scenario_.params.predictedExpiry && !prot)
+            if (surgeq_full() && scenario_.params.predictedExpiry && (!prot || scenario_.params.expireProtected))
                 (void)predIdx_.push(slot, Key3{a.deadline - a.estMs, a.time, id});
             break;
         }

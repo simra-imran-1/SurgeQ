@@ -16,7 +16,7 @@ constexpr std::uint32_t kEngineVersionMinor = 1;
 constexpr std::uint32_t kEngineVersionPatch = 0;
 
 // Version of the C ABI exposed to the browser Worker and other embedders.
-constexpr std::uint32_t kAbiVersion = 2;
+constexpr std::uint32_t kAbiVersion = 3;
 
 }  // namespace surgeq
 

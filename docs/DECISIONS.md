@@ -90,3 +90,7 @@ The plan's EMPTY/OCCUPIED/TOMBSTONE table is replaced by linear probing with **b
 ## D11. No arena allocator in the MVP
 
 The arena allocator existed to make byte snapshots possible (D2 removed those). Structures take caller-provided arrays instead; a per-policy `State` struct owns fixed-size storage. Revisit only if checkpoints come back.
+
+## D12. Predicted expiry may also drop protected jobs (default on)
+
+The plan exempted protected jobs from predicted expiry. Experiments (docs/EXPERIMENTS.md) showed that under heavy overload, hopeless protected jobs then run late, earn nothing and block other protected work: SurgeQ fell 12 pp behind value density on checkout at x2.0. With `expireProtected = 1` (full mode only), a protected job whose estimate says it can no longer finish by its deadline is dropped as `expired (predicted)`, reported separately. Protected jobs are still never *shed for space*. Set it to 0 to restore the plan's original behaviour; the ablation table reports both.

@@ -1,4 +1,4 @@
-# C ABI and frame layout (ABI version 2)
+# C ABI and frame layout (ABI version 3)
 
 The browser Worker (`apps/web/src/engine/worker.ts`) talks to the engine only through `engine/include/surgeq/c_api.h`. TypeScript mirrors live in `apps/web/src/engine/abi.ts`. Change both together and bump `kAbiVersion` (`engine/include/surgeq/config.hpp`) and `ABI_VERSION` (`abi.ts`); the Worker refuses a mismatched `.wasm`.
 

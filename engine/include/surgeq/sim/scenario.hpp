@@ -80,6 +80,7 @@ struct PolicyParams {
     std::uint8_t predictedExpiry;    // full mode: drop non-protected jobs that can no longer make it
     std::uint8_t shedding;           // full mode: evict lowest-K resident when full
     std::uint8_t admission;          // full mode: reject by backlog estimate
+    std::uint8_t expireProtected;    // full mode: predicted expiry also applies to protected jobs (D12)
 };
 
 struct Scenario {

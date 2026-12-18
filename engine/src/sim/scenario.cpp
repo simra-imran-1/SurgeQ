@@ -153,6 +153,7 @@ void base(Scenario* s) {
     s->params.predictedExpiry = 1;
     s->params.shedding = 1;
     s->params.admission = 0;
+    s->params.expireProtected = 1;
 }
 
 }  // namespace

@@ -140,6 +140,7 @@ FieldRef field_ref(sim::Scenario& s, std::uint32_t field, std::uint32_t index) {
         case SQF_SHEDDING: return {&s.params.shedding, 1, false};
         case SQF_ADMISSION: return {&s.params.admission, 1, false};
         case SQF_INTERACTIVE: return {&s.interactive, 1, false};
+        case SQF_EXPIRE_PROTECTED: return {&s.params.expireProtected, 1, false};
         default: return none;
     }
 }
