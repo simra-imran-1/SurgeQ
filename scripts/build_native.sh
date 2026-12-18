@@ -3,6 +3,6 @@
 # MSYS2 UCRT64 terminal:   ./scripts/build_native.sh [debug|release]
 set -euo pipefail
 cfg="${1:-debug}"
-cmake --preset "native-${cfg}"
+cmake --preset "native-${cfg}" ${SURGEQ_WERROR:+-DSURGEQ_WERROR=$SURGEQ_WERROR}
 cmake --build --preset "native-${cfg}"
 ctest --preset "native-${cfg}"

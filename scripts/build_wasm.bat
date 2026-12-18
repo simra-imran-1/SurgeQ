@@ -9,7 +9,9 @@ if not exist "%EMSDK_DIR%\emsdk_env.bat" (
   exit /b 1
 )
 call "%EMSDK_DIR%\emsdk_env.bat" >nul
-cmake --preset wasm-release || exit /b 1
+set EXTRA=
+if defined SURGEQ_WERROR set EXTRA=-DSURGEQ_WERROR=%SURGEQ_WERROR%
+cmake --preset wasm-release %EXTRA% || exit /b 1
 cmake --build --preset wasm-release || exit /b 1
 ctest --preset wasm-release || exit /b 1
 echo.
