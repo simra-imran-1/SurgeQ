@@ -3,7 +3,7 @@ import type { PolicyId } from '../engine/abi';
 import { POLICIES, PRESETS } from '../engine/abi';
 import { useEngine } from '../engine/useEngine';
 import type { Settings } from '../settings';
-import { loadSettings, saveSettings, shareUrl, toSpec } from '../settings';
+import { loadSettings, saveSettings, toSpec } from '../settings';
 import { EventFeed } from './EventFeed';
 import { HeapXray } from './HeapXray';
 import { Inspector } from './Inspector';
@@ -66,13 +66,13 @@ export function Arena() {
 
   const surge = useCallback(() => {
     if (!info || surgeBlocked) {
-      setToast('A surge is already running here (surges cannot overlap).');
+      setToast('A surge is already running here.');
       return;
     }
     const start = Math.round(state.t / 10) * 10;
     const s = { ...settings, surges: [...settings.surges, { startMs: start, endMs: Math.min(info.horizonMs, start + 10000), multiplierPermille: 4000 }] };
     apply(s, true);
-    setToast(`Surge x4 for 10 s from ${(start / 1000).toFixed(1)} s, applied to every lane at the same virtual time.`);
+    setToast(`Surge x4 added at ${(start / 1000).toFixed(1)} s`);
   }, [info, surgeBlocked, settings, state.t, apply]);
 
   // Keyboard: Space/P play-pause, S surge (not while typing).
@@ -120,20 +120,13 @@ export function Arena() {
     <>
       <div className="arena-head">
         <h1>{PRESETS[settings.preset].name}</h1>
-        <span className="pill sim">Simulation · synthetic data</span>
-        <span className="muted num" title={`trace hash ${info.traceHash}`}>seed {info.seed} · {info.workers} workers · queue {info.queueCapacity} · {info.traceSize.toLocaleString('en-US')} arrivals</span>
         <span className="spacer" />
-        <button className="btn hot" onClick={surge} disabled={surgeBlocked} aria-keyshortcuts="S" title="Add a x4 traffic surge for 10 s at the current time (S)">SURGE</button>
-        <button className="btn" onClick={() => setEditing((e) => !e)} aria-expanded={editing}>{editing ? 'Close settings' : 'Edit scenario'}</button>
-        <button className="btn" onClick={async () => {
-          const url = shareUrl(settings);
-          try { await navigator.clipboard.writeText(url); setToast('Share link copied: it holds the settings and seed, no data.'); }
-          catch { setToast(url); }
-        }}>Share</button>
+        <button className="btn hot" onClick={surge} disabled={surgeBlocked} aria-keyshortcuts="S" title="Add a x4 traffic surge for 10 s at the current time (S)">Surge</button>
+        <button className="btn" onClick={() => setEditing((e) => !e)} aria-expanded={editing}>{editing ? 'Close' : 'Settings'}</button>
       </div>
       {editing && <ScenarioDrawer key={JSON.stringify(settings)} settings={settings} info={info} invalid={state.invalid} onApply={(s) => { apply(s); }} />}
       {!editing && state.invalid && <div className="error" role="alert">Invalid: {state.invalid.field}: {state.invalid.message}</div>}
-      {toast && <div className="notice" role="status" style={{ marginTop: 10 }}>{toast}</div>}
+      {toast && <div className="toast" role="status">{toast}</div>}
 
       <div className={`lanes ${four ? 'four' : 'two'}`}>
         {settings.policies.map((p, lane) => (
@@ -143,20 +136,16 @@ export function Arena() {
         ))}
       </div>
 
-      {frames.length > 1 && (
+      {frames.length > 1 && frames[best].eligibleValue > 0 && (
         <section className="compare" aria-label="Comparison">
-          <span className="muted">Value delivered, gap vs <b style={{ color: 'var(--fg)' }}>{POLICIES[settings.policies[best]]}</b>:</span>
+          <span className="who-best">{POLICIES[settings.policies[best]]}</span>
+          <span className="muted">delivers more value than</span>
           {frames.map((f, i) => i === best ? null : (
-            <span key={i}>
-              <span className="muted">{POLICIES[settings.policies[i]]} </span>
-              <span className={`gap ${f.valuePpm < frames[best].valuePpm ? 'neg' : 'pos'}`}>
-                {((f.valuePpm - frames[best].valuePpm) / 10000).toFixed(1)} pp
-              </span>
+            <span key={i} className="vs">
+              <span>{POLICIES[settings.policies[i]]}</span>
+              <span className="gap pos">+{((frames[best].valuePpm - f.valuePpm) / 10000).toFixed(1)} pp</span>
             </span>
           ))}
-          <span className="muted" style={{ marginLeft: 'auto', fontSize: 12 }}>
-            offered {frames[0].offered.toLocaleString('en-US')} · same trace for every lane ({info.traceHash.slice(0, 8)})
-          </span>
         </section>
       )}
 
@@ -164,26 +153,19 @@ export function Arena() {
         onPlay={play} onPause={pause} onSeek={seek} onStep={step} onSpeed={setSpeed}
         onReset={() => { pause(); seek(0); }} onRunToEnd={() => { pause(); seek(info.horizonMs); }} />
 
-      <div className="row" style={{ marginTop: 14, fontSize: 12 }}>
-        <span className="muted">Heap X-ray and events for:</span>
-        {settings.policies.map((p, i) => (
-          <button key={i} className="btn small" aria-pressed={xrayLane === i}
-            style={xrayLane === i ? { borderColor: 'var(--accent)' } : undefined} onClick={() => setFocusLane(i)}>
-            {POLICIES[p]}
-          </button>
-        ))}
-      </div>
+      {settings.policies.length > 1 && (
+        <div className="seg" role="group" aria-label="Show heap and events for">
+          {settings.policies.map((p, i) => (
+            <button key={i} aria-pressed={xrayLane === i} onClick={() => setFocusLane(i)}>{POLICIES[p]}</button>
+          ))}
+        </div>
+      )}
       <div className="bottom">
         <HeapXray frame={frames[xrayLane]} classes={info.classes} onInspect={onInspect} selected={selected} />
         <Inspector records={selected === null ? null : state.job} classes={info.classes} policies={settings.policies}
           onClose={() => { setSelected(null); inspect(null); }} />
         <EventFeed frame={frames[xrayLane]} classes={info.classes} onInspect={onInspect} />
       </div>
-      <p className="notice">
-        * Latency percentiles come from a log-bucket histogram and are approximate upper edges (within 12.5%).
-        Value delivered = on-time value ÷ offered value, excluding duplicates and coalesced jobs.
-        Every number on this page is computed by the C++ engine compiled to WebAssembly; the UI only draws it.
-      </p>
     </>
   );
 }

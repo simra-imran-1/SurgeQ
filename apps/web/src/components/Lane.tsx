@@ -40,8 +40,7 @@ export function Lane({ lane, frame, series, classes, horizonMs, queueCapacity, p
       <div className="kpis">
         <div className="kpi"><div className="v">{f && f.offered ? pct(f.hitPpm) : '—'}</div><div className="k">deadline hits</div></div>
         <div className="kpi"><div className="v">{f ? pct(f.utilPpm, 0) : '—'}</div><div className="k">utilization</div></div>
-        <div className="kpi"><div className="v">{f && f.hasLatency ? `${f.p95} ms` : '—'}</div><div className="k">p95 latency*</div></div>
-        <div className="kpi"><div className="v">{f ? int(f.onTimeValue) : '—'}</div><div className="k">points on time</div></div>
+        <div className="kpi"><div className="v">{f && f.hasLatency ? `${f.p95} ms` : '—'}</div><div className="k">p95 latency</div></div>
       </div>
       <div className="flow">
         <div className="queuebox">
@@ -83,14 +82,16 @@ export function Lane({ lane, frame, series, classes, horizonMs, queueCapacity, p
         <span className="bad">late <b>{int(o(Outcome.Late))}</b></span>
         <span className="bad">shed <b>{int(o(Outcome.ShedIncoming) + o(Outcome.ShedResident))}</b></span>
         <span className="bad">expired <b>{int(o(Outcome.ExpiredActual) + o(Outcome.ExpiredPredicted))}</b></span>
-        <span className="bad">dead letter <b>{int(o(Outcome.DeadLetter))}</b></span>
+        {o(Outcome.DeadLetter) > 0 && <span className="bad">dead letter <b>{int(o(Outcome.DeadLetter))}</b></span>}
         {o(Outcome.RejectedProducer) + o(Outcome.ProducerTimeout) > 0 && (
           <span className="bad">producer rejected <b>{int(o(Outcome.RejectedProducer) + o(Outcome.ProducerTimeout))}</b></span>
         )}
-        <span>merged <b>{int(o(Outcome.Coalesced) + o(Outcome.Duplicate))}</b></span>
+        {o(Outcome.Coalesced) + o(Outcome.Duplicate) > 0 && <span>merged <b>{int(o(Outcome.Coalesced) + o(Outcome.Duplicate))}</b></span>}
         {f && f.promotions > 0 && <span>promoted <b>{int(f.promotions)}</b></span>}
       </div>
       <Sparkline points={series} horizonMs={horizonMs} queueCapacity={queueCapacity} now={f?.now ?? 0} />
+      <details className="breakdown">
+        <summary>Per-class breakdown</summary>
       <table className="classes">
         <thead>
           <tr><th>class</th><th>offered</th><th>on time</th><th>late</th><th>shed</th><th>expired</th><th>other</th><th>in flight</th></tr>
@@ -105,6 +106,7 @@ export function Lane({ lane, frame, series, classes, horizonMs, queueCapacity, p
           ))}
         </tbody>
       </table>
+      </details>
     </section>
   );
 }

@@ -75,7 +75,7 @@ int32_t sq_run_new(int32_t scenario, const uint32_t* policies, uint32_t lane_cou
 int32_t sq_run_destroy(int32_t run);
 /* Advances every lane to target_ms (clamped to the horizon). */
 int32_t sq_run_step_to(int32_t run, uint32_t target_ms);
-uint32_t sq_run_now(int32_t run);
+uint32_t sq_run_now(int32_t run); /* virtual ms reached; 0 before the first step */
 uint32_t sq_run_horizon(int32_t run);
 uint32_t sq_run_trace_size(int32_t run);
 int32_t sq_run_trace_hash(int32_t run, uint32_t* out_lo, uint32_t* out_hi);

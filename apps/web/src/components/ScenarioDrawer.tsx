@@ -71,8 +71,7 @@ export function ScenarioDrawer({ settings, info, invalid, onApply }: Props) {
       <div className="row" style={{ marginTop: 12 }}>
         <button className="btn primary" onClick={() => onApply(draft)}>Apply and reset</button>
         <button className="btn" onClick={() => { setDraft({ ...DEFAULT_SETTINGS, preset: draft.preset }); }}>Defaults</button>
-        <span className="notice">{PRESETS[draft.preset].blurb} All data is synthetic.
-          {info && <> Expected arrivals: <span className="num">{info.expectedArrivals.toLocaleString('en-US')}</span>.</>}</span>
+        <span className="notice">{PRESETS[draft.preset].blurb}</span>
       </div>
     </section>
   );

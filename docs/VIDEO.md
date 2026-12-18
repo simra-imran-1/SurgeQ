@@ -4,12 +4,12 @@
 
 | Time | On screen | Say (roughly) |
 |---|---|---|
-| 0:00-0:15 | Arena, paused at 0 s. Point at "Simulation · synthetic data". | "Every system gets overloaded. SurgeQ lets you decide in advance what survives. This is a simulation with synthetic data." |
-| 0:15-0:35 | **Edit scenario**: show workers, queue, seed. Close. | "Three kinds of work with different value and deadlines. Both lanes get exactly the same arrivals: same seed, same trace." |
-| 0:35-1:10 | Play at 2x. At ~15 s the surge band starts; queues fill. Press **SURGE** once more around 32 s. | "FIFO serves in arrival order. SurgeQ serves urgent dispatches first, then the best value per millisecond, and evicts low-value work when full." Point at the value-gap number. |
+| 0:00-0:15 | Home page, then **Open the simulator**. | "Every system gets overloaded. SurgeQ lets you decide in advance what survives. This is a simulation with synthetic data." |
+| 0:15-0:35 | **Settings**: show workers, queue, seed. Close. | "Three kinds of work with different value and deadlines. Both lanes get exactly the same arrivals: same seed, same trace." |
+| 0:35-1:10 | Play at 2x. At ~15 s the surge band starts; queues fill. Press **Surge** once more around 32 s. | "FIFO serves in arrival order. SurgeQ serves urgent dispatches first, then the best value per millisecond, and evicts low-value work when full." Point at the value-gap number. |
 | 1:10-1:40 | Pause. Click a red-circle job in FIFO's queue or the event feed: inspector shows it expired under FIFO, on time under SurgeQ. Drag the timeline back 5 s and forward (re-run). | "Same job, two fates. Scrubbing back re-runs the engine from zero: same result every time." |
 | 1:40-2:05 | Heap X-ray on SurgeQ: root, urgent lane. | "This is the real heap array from the C++ engine, not a drawing of a sorted list." |
-| 2:05-2:25 | Switch preset to Checkout (protected payments) or Alert storm (duplicates). Jump to end. | "Payments are protected: never shed for space. Duplicate alerts are merged." |
+| 2:05-2:25 | Switch preset to Checkout (protected payments) or Alert storm (duplicates). Press the jump-to-end button (⏭). | "Payments are protected: never shed for space. Duplicate alerts are merged." |
 | 2:25-2:45 | Terminal: `surgeq_cli run --preset dispatch` then `ctest`. Show docs/EXPERIMENTS.md table briefly. | "Same C++ engine natively and in WebAssembly, bit-identical. 30-seed experiments, including where SurgeQ does not win." |
 | 2:45-3:00 | Arena with share link / repo URL. | "An overload-policy lab and an embeddable C++ scheduler, not a message broker." |
 

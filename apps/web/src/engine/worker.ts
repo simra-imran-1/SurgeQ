@@ -188,7 +188,7 @@ function sendFrames(runId: number, seq: number, rerun: boolean) {
     const [lo, hi] = words(scratch, 2);
     resultHashes.push(hex64(lo, hi));
   }
-  post({ type: 'frames', runId, seq, t: mod._sq_run_now(run), frames, series, rerun, resultHashes });
+  post({ type: 'frames', runId, seq, t: Math.max(0, mod._sq_run_now(run) | 0), frames, series, rerun, resultHashes });
 }
 
 function seek(runId: number, seq: number, t: number) {

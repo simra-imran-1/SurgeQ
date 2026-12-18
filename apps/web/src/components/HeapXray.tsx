@@ -19,18 +19,18 @@ export function HeapXray({ frame, classes, onInspect, selected }: Props) {
     return { x: ((i - first + 0.5) / slots) * W, y: 22 + level * levelH };
   };
   const policy = frame ? POLICIES[frame.policy] : '';
-  const heapName = !frame ? '' : frame.policy === 0 ? 'FIFO uses a ring buffer; shown: deadline index (min-heap)'
-    : frame.policy === 2 ? 'EDF: min-heap by deadline'
-    : frame.policy === 1 ? 'Priority: min-heap by (class rank, arrival)'
-    : frame.policy === 3 ? 'Density: max-heap by value / estimated service'
-    : 'SurgeQ main: max-heap by aged density K = rho − alpha × arrival';
+  const heapName = !frame ? '' : frame.policy === 0 ? 'Deadline min-heap (FIFO itself uses a ring buffer)'
+    : frame.policy === 2 ? 'Min-heap by deadline'
+    : frame.policy === 1 ? 'Min-heap by class rank, then arrival'
+    : frame.policy === 3 ? 'Max-heap by value per ms'
+    : 'Max-heap by aged value per ms';
   return (
     <section className="panel heap" aria-label="Heap X-ray">
-      <h2>Heap X-ray · {policy}</h2>
-      <div className="muted" style={{ fontSize: 12, marginBottom: 6 }}>{heapName}. First {Math.min(31, main.length)} of {frame?.ready ?? 0} ready jobs, in array order.</div>
+      <h2>Heap X-ray <span className="h2-tag">{policy}</span></h2>
+      <div className="muted sub">{heapName} · top {Math.min(31, main.length)} of {frame?.ready ?? 0}</div>
       {frame?.policy === 4 && (
         <div className="row" style={{ fontSize: 12, marginBottom: 6 }}>
-          <span className="muted">Urgent lane (EDF, served first):</span>
+          <span className="muted">Urgent lane:</span>
           {urgent.length === 0 && <span className="faint">empty</span>}
           {urgent.map((u) => (
             <button key={u.id} className="btn small" onClick={() => onInspect(u.id)}>#{u.id}</button>

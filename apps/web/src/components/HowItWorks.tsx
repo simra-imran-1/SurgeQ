@@ -14,7 +14,7 @@ export function HowItWorks() {
           <tr><td>FIFO</td><td>Oldest job (ring buffer)</td><td>Drop the arriving job</td></tr>
           <tr><td>Priority</td><td>Best class rank, then oldest</td><td>Drop the arriving job</td></tr>
           <tr><td>EDF</td><td>Earliest deadline (min-heap)</td><td>Drop the arriving job</td></tr>
-          <tr><td>Density</td><td>Highest value ÷ estimated service (max-heap)</td><td>Drop the arriving job</td></tr>
+          <tr><td>Density</td><td>Highest value / estimated service (max-heap)</td><td>Drop the arriving job</td></tr>
           <tr><td>SurgeQ</td><td>Urgent critical jobs by deadline; otherwise highest aged density</td>
             <td>Evict the lowest-ranked unprotected job if the newcomer outranks it; protected jobs wait in a bounded pending buffer</td></tr>
         </tbody>
@@ -25,7 +25,7 @@ export function HowItWorks() {
         their deadline (labelled "expired (predicted)", never hidden as a normal expiry).</p>
 
       <h2>Aging without re-sorting</h2>
-      <p>SurgeQ ranks a job by <code>K = rho − alpha × arrival</code>, where <code>rho = value × 65536 ÷ estimate</code>.
+      <p>SurgeQ ranks a job by <code>K = rho − alpha × arrival</code>, where <code>rho = value × 65536 / estimate</code>.
         Its real priority at time <i>t</i> is <code>rho + alpha × (t − arrival)</code>, but because every job gains
         <code>alpha × t</code> equally, the order between jobs already in the heap never changes. So the heap never needs an
         O(n) re-key as time passes. This does not guarantee freedom from starvation: a stream of valuable new jobs can still
@@ -52,9 +52,10 @@ export function HowItWorks() {
 
       <h2>What the numbers mean</h2>
       <ul>
-        <li><b>Value delivered</b>: points of jobs finished by their deadline ÷ points offered, excluding duplicates and jobs replaced by coalescing.</li>
-        <li><b>Deadline hits</b>: jobs finished by their deadline ÷ jobs offered (same exclusions).</li>
+        <li><b>Value delivered</b>: points of jobs finished by their deadline / points offered, excluding duplicates and jobs replaced by coalescing.</li>
+        <li><b>Deadline hits</b>: jobs finished by their deadline / jobs offered (same exclusions).</li>
         <li><b>Late</b> jobs finished but earned nothing. <b>Shed</b> jobs were dropped for space. <b>Dead letter</b> jobs failed and ran out of retries or time.</li>
+        <li><b>p95 latency</b> comes from a log-bucket histogram, so it is an approximate upper edge (within 12.5%).</li>
         <li>Schedulers only ever see each job's <i>estimated</i> service time. The true time is drawn by the simulator when the job starts.</li>
       </ul>
       <p className="muted">Results depend on the scenario and seed. They show how policies behave on this synthetic workload,

@@ -13,7 +13,7 @@ export function Inspector({ records, classes, policies, onClose }: Props) {
     return (
       <section className="panel" aria-label="Job inspector">
         <h2>Job inspector</h2>
-        <p className="muted">Click a queued job, a worker, a heap node or an event to see what happened to that job under each policy.</p>
+        <p className="muted">Click any job to follow it under each policy.</p>
       </section>
     );
   }

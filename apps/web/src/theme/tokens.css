@@ -14,8 +14,10 @@
   --border: #303030;
   --radius-control: 8px;
   --radius-panel: 18px;
-  --font: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
-  --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  /* Syne for titles, metrics and text; Syne Mono for table data. Both bundled (no CDN). */
+  --font: "Syne Variable", Syne, "Segoe UI", system-ui, sans-serif;
+  --display: "Syne Variable", Syne, "Segoe UI", system-ui, sans-serif;
+  --mono: "Syne Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
   --shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 20px 40px rgba(0, 0, 0, 0.45);
   color-scheme: dark;
 }

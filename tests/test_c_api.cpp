@@ -41,6 +41,7 @@ TEST(run_matches_direct_simulator_and_frames_are_well_formed) {
     const int32_t run = sq_run_new(sc, pols, 2);
     REQUIRE(run > 0);
     CHECK(sq_run_horizon(run) == 60000u && sq_run_trace_size(run) > 1000u);
+    CHECK(sq_run_now(run) == 0u);  // not the 0xFFFFFFFF sentinel before the first step
     std::vector<uint32_t> frame(8192);
     for (uint32_t t = 0; t <= 60000; t += 2500) {
         REQUIRE(sq_run_step_to(run, t) == SQ_OK);

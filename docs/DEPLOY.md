@@ -21,7 +21,7 @@ npx netlify-cli deploy --dir=dist --prod     &:: publish
 
 Or drag the `dist` folder onto <https://app.netlify.com/drop>. `public/_headers` (copied into `dist`) serves `.wasm` as `application/wasm` and caches hashed assets.
 
-After deploying, open the site, press **Jump to end**, and check FIFO shows **48.0%** and SurgeQ **96.1%** on the default dispatch scenario (seed 42). Those are the native golden values.
+After deploying, open the site, open **Simulator**, press the jump-to-end button (⏭), and check FIFO shows **48.0%** and SurgeQ **96.1%** on the default dispatch scenario (seed 42). Those are the native golden values.
 
 ## Offline backup for recording
 

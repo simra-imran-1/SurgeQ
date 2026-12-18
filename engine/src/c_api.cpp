@@ -336,7 +336,9 @@ int32_t sq_run_step_to(int32_t h, uint32_t target) {
 
 uint32_t sq_run_now(int32_t h) {
     Run* r = run_of(h);
-    return r == nullptr ? 0 : t32(r->lanes[0].now());
+    if (r == nullptr) return 0;
+    const std::int64_t now = r->lanes[0].now();
+    return now < 0 ? 0 : t32(now);  // 0 before the first step, not the "none" sentinel
 }
 
 uint32_t sq_run_horizon(int32_t h) {

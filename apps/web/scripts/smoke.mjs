@@ -40,9 +40,9 @@ try {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-  await page.goto(url);
+  await page.goto(url + '#/arena');
   await page.waitForSelector('.lane .score .big', { timeout: 30000 });
-  await page.click('text=Jump to end');
+  await page.click('[aria-label="Jump to end"]');
   await page.waitForFunction(() => document.querySelector('.timeline .num')?.textContent?.startsWith('01:00.0'), null, { timeout: 30000 });
   await page.waitForTimeout(300);
   const values = await page.$$eval('.lane .score .big', (els) => els.map((e) => e.textContent));
@@ -52,7 +52,7 @@ try {
   // Scrub back (re-run from 0) and forward again: must land on the same numbers.
   await page.$eval('.track input[type=range]', (el) => { const s = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; s.call(el, '5000'); el.dispatchEvent(new Event('input', { bubbles: true })); });
   await page.waitForTimeout(500);
-  await page.click('text=Jump to end');
+  await page.click('[aria-label="Jump to end"]');
   await page.waitForTimeout(800);
   const again = await page.$$eval('.lane .score .big', (els) => els.map((e) => e.textContent));
   if (again.join() !== values.join()) { console.error(`re-run differs: ${again.join(' / ')}`); failed = true; }
