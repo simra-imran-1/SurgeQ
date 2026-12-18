@@ -2,7 +2,7 @@
 
 A deadline- and value-aware job scheduler written in C++17 with hand-written data structures, plus a WebAssembly "Policy Arena" that runs the same engine in the browser.
 
-**Status:** week 1 (P0 toolchain proof + first P1 structures). Simulation only; no real dispatch data.
+**Status:** engine (all 5 policies), native CLI and a 2/4-lane web Arena work and are verified on Windows CI. Simulation only; every scenario is synthetic.
 
 ## Quick start
 
@@ -17,7 +17,25 @@ cmake --preset native-debug && cmake --build --preset native-debug && ctest --pr
 ```bat
 :: WebAssembly (Command Prompt, after C:\dev\emsdk\emsdk_env.bat)
 cmake --preset wasm-release && cmake --build --preset wasm-release && ctest --preset wasm-release
+:: Policy Arena in the browser
+cd apps\web && npm ci && npm run dev
 ```
+
+```bash
+./build/native-release/surgeq_cli run --preset dispatch    # compare all 5 policies on the same trace
+```
+
+Example (dispatch preset, seed 42, full mode; value = on-time value / offered value excluding duplicates and coalesced):
+
+| Policy | Value delivered | Deadline hits |
+|---|---|---|
+| FIFO | 48.0% | 81.8% |
+| Priority | 94.3% | 87.4% |
+| EDF | 60.0% | 70.8% |
+| Value density | 94.6% | 90.9% |
+| SurgeQ | 96.1% | 86.2% |
+
+One seed of one synthetic scenario: see `docs/EXPERIMENTS.md` for paired multi-seed results. SurgeQ trades some deadline hits on low-value work for value.
 
 ## Layout
 
@@ -32,15 +50,17 @@ engine/include/surgeq/      public headers (engine: audited scalar headers only)
   ds/log_histogram.hpp      log-bucket latency histogram (8 sub-buckets per 2^k)
   rng.hpp hash.hpp          deterministic RNG and canonical FNV-1a hash
   c_api.h                   C ABI used by the WASM module
-engine/src/                 engine sources (hello workload, C ABI)
+  sim/                      scenario + presets, trace generator v1, simulator
+engine/src/                 engine sources (simulator, trace, C ABI, hello)
 native/                     CLI driver (STL allowed here)
+apps/web/                   React + Vite Policy Arena; the engine runs in a Worker
 tests/                      tests with STL oracles; fixtures/ holds golden hashes
 tools/wasm-hello/           browser page + Node script for the WASM hello check
 scripts/                    include audit, build helpers
 docs/                       Windows setup, decisions record
 ```
 
-Planned later (not created yet): `engine/src/policy`, `engine/src/sim`, `apps/web`, `benchmarks`.
+
 
 ## Rules the build enforces
 
@@ -67,3 +87,4 @@ Ties in the heap are broken by slot id, so pop order is a total order and never 
 
 - [docs/SETUP_WINDOWS.md](docs/SETUP_WINDOWS.md): toolchain install, build, troubleshooting
 - [docs/DECISIONS.md](docs/DECISIONS.md): settled decisions that override the implementation plan, including pseudocode fixes
+- [docs/ABI.md](docs/ABI.md): the C ABI and frame layout used by the browser

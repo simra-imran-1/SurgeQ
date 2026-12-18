@@ -65,7 +65,20 @@ jobs:
         run: call scripts\build_wasm.bat
         env:
           SURGEQ_WERROR: "ON"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: "Web app: install, typecheck, build"
+        working-directory: apps/web
+        run: |
+          call npm ci
+          call npm run build
+      - name: "Web app: browser smoke test (Chrome on Windows, compares with native golden)"
+        working-directory: apps/web
+        run: call npm run smoke
       - uses: actions/upload-artifact@v4
         with:
-          name: surgeq-wasm
-          path: build/wasm-release/web/
+          name: surgeq-web-dist
+          path: apps/web/dist/

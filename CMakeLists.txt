@@ -65,6 +65,7 @@ surgeq_add_test(test_slab_list)
 surgeq_add_test(test_hash_map)
 surgeq_add_test(test_window_histogram)
 surgeq_add_test(test_sim)
+surgeq_add_test(test_c_api)
 
 # Parity gate: the hello hash must equal the committed golden value in every
 # build (native Debug, native Release, WASM).
@@ -102,10 +103,10 @@ if(EMSCRIPTEN)
     -sEXPORT_ES6=1
     -sEXPORT_NAME=createSurgeQ
     -sENVIRONMENT=web,worker,node
-    -sINITIAL_MEMORY=33554432
+    -sINITIAL_MEMORY=201326592
     -sALLOW_MEMORY_GROWTH=0
-    "-sEXPORTED_FUNCTIONS=_sq_abi_version,_sq_engine_version,_sq_hello_hash,_sq_hello_hash_hex,_malloc,_free"
-    "-sEXPORTED_RUNTIME_METHODS=UTF8ToString,HEAPU32")
+    "-sEXPORTED_FUNCTIONS=_sq_abi_version,_sq_engine_version,_sq_hello_hash,_sq_hello_hash_hex,_sq_scenario_new,_sq_scenario_destroy,_sq_scenario_set,_sq_scenario_get,_sq_scenario_set_name,_sq_scenario_get_name,_sq_scenario_validate,_sq_scenario_expected_arrivals,_sq_last_error_field,_sq_last_error_message,_sq_last_error_index,_sq_run_new,_sq_run_destroy,_sq_run_step_to,_sq_run_now,_sq_run_horizon,_sq_run_trace_size,_sq_run_trace_hash,_sq_run_result_hash,_sq_run_frame,_sq_run_series,_sq_run_job,_sq_alloc,_sq_free,_malloc,_free"
+    "-sEXPORTED_RUNTIME_METHODS=UTF8ToString,stringToUTF8,lengthBytesUTF8,HEAPU32,HEAPU8")
   # Copy the tiny browser page and Node script next to the module.
   add_custom_command(TARGET surgeq_wasm POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_if_different

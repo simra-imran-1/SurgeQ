@@ -416,11 +416,10 @@ void Simulator::add_ready(std::uint32_t slot, std::int64_t t) {
                 for (std::uint32_t i = 0; i < n; ++i) {
                     FifoEntry e{};
                     (void)fifo_.pop_front(&e);
-                    const Job& q = jobs_[e.slot];
-                    if (q.state == static_cast<std::uint8_t>(JobState::Ready) && q.epoch == e.epoch) (void)fifo_.push_back(e);
+                    if (fifo_entry_live(e)) (void)fifo_.push_back(e);
                 }
             }
-            (void)fifo_.push_back(FifoEntry{slot, j.epoch});
+            (void)fifo_.push_back(FifoEntry{slot, slab_.handle_at(slot).gen, j.epoch});
             break;
         }
         case Policy::Priority:
@@ -489,16 +488,20 @@ void Simulator::promote(std::uint32_t slot, std::int64_t t) {
     log(t, a.id, LogKind::Promote, Outcome::None, j.attempt, 0);
 }
 
+bool Simulator::fifo_entry_live(const FifoEntry& e) const {
+    const Job& q = jobs_[e.slot];
+    return slab_.handle_at(e.slot).gen == e.gen && q.state == static_cast<std::uint8_t>(JobState::Ready) && q.epoch == e.epoch;
+}
+
 std::uint32_t Simulator::select_next() {
     switch (policy_) {
         case Policy::Fifo: {
             for (;;) {
                 const FifoEntry* e = fifo_.front();
                 if (e == nullptr) return ds::Slab<Job>::kNone;
-                const Job& q = jobs_[e->slot];
                 const FifoEntry got = *e;
                 (void)fifo_.pop_front(nullptr);
-                if (q.state == static_cast<std::uint8_t>(JobState::Ready) && q.epoch == got.epoch) return got.slot;
+                if (fifo_entry_live(got)) return got.slot;
             }
         }
         case Policy::Edf: {
@@ -839,8 +842,7 @@ std::uint32_t Simulator::peek_order(std::uint32_t* outIds, std::uint32_t max) co
     if (policy_ == Policy::Fifo) {
         for (std::uint32_t i = 0; i < fifo_.size() && n < max; ++i) {
             const FifoEntry* e = fifo_.at(i);
-            const Job& q = jobs_[e->slot];
-            if (q.state == static_cast<std::uint8_t>(JobState::Ready) && q.epoch == e->epoch) outIds[n++] = q.id;
+            if (fifo_entry_live(*e)) outIds[n++] = jobs_[e->slot].id;
         }
         return n;
     }

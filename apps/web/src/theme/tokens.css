@@ -1,0 +1,21 @@
+/* Theme tokens. Swapping the theme means editing this file only. */
+:root {
+  --bg: #050505;
+  --surface: #101010;
+  --surface-2: #171717;
+  --fg: #ffffff;
+  --muted: #a0a0a0;
+  --faint: #5c5c5c;
+  --accent: #ff4b1f;
+  --hot: #ff3b14;
+  --protected: #d9f1ff;
+  --good: #4ade80;
+  --warn: #fbbf24;
+  --border: #303030;
+  --radius-control: 8px;
+  --radius-panel: 18px;
+  --font: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 20px 40px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}

@@ -83,6 +83,19 @@ TEST(fifo_vs_edf_order) {
     for (std::uint32_t i = 0; i < 3; ++i) CHECK(fifo.out(i) == Outcome::OnTime && edf.out(i) == Outcome::OnTime);
 }
 
+// Regression: a stale FIFO ring entry must not match a new job that reuses
+// the same slab slot (found via the web Arena's queue view).
+TEST(fifo_ignores_stale_entries_after_slot_reuse) {
+    auto s = tiny();
+    // 0 runs 0..100. A (#1) expires at 11 and frees its slot; C (#2) waits;
+    // B (#3) arrives at 20 and reuses A's slot. FIFO must serve C before B.
+    std::vector<Arrival> v = {A(0, 0, 5000, 10), A(1, 0, 10, 10), A(2, 0, 5000, 10), A(20, 0, 5000, 10)};
+    Run r(*s, v, Policy::Fifo);
+    REQUIRE(r.ok);
+    CHECK(r.out(1) == Outcome::ExpiredActual);
+    CHECK(r.end(2) == 200 && r.end(3) == 300);
+}
+
 TEST(priority_and_density_order) {
     auto s = tiny(2);
     s->classes[1].priority = 0;  // class 1 more important by rank

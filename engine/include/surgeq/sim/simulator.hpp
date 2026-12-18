@@ -209,10 +209,14 @@ private:
         std::uint32_t a;  // capacity index / worker
         ds::Handle job;
     };
+    // Lazy FIFO entry: valid only while the slot still holds the same job
+    // (generation) in the same ready episode (epoch).
     struct FifoEntry {
         std::uint32_t slot;
+        std::uint32_t gen;
         std::uint32_t epoch;
     };
+    bool fifo_entry_live(const FifoEntry& e) const;
     struct Worker {
         std::uint8_t busy, enabled, draining, pad;
         ds::Handle job;

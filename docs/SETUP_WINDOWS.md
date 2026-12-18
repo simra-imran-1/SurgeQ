@@ -28,6 +28,7 @@ winget install --id Kitware.CMake -e
 winget install --id Ninja-build.Ninja -e
 winget install --id Python.Python.3.12 -e
 winget install --id Microsoft.VisualStudioCode -e
+winget install --id OpenJS.NodeJS.LTS -e
 ```
 
 Close and reopen any terminal afterwards so `PATH` is updated. Check in a new Command Prompt:
@@ -41,7 +42,7 @@ python --version
 
 `cmake` must be **3.21 or newer** (presets need it).
 
-> Python is only used to serve the test web page locally. Node.js comes bundled with Emscripten, you don't need to install it separately for week 1.
+> Node.js LTS (20.19 or newer) runs the web Arena (step 7). Python is only used to serve the small hello page in step 6.
 
 ## 2. MSYS2 and g++ (native compiler)
 
@@ -133,7 +134,39 @@ python -m http.server 8000
 
 Open <http://localhost:8000/>, enter `257cfb80ffe03b99` as *expected*, click **Run**. It should say **MATCH**. Stop the server with Ctrl+C.
 
-## 7. VS Code (optional but recommended)
+## 7. Run the Policy Arena (web app)
+
+The Arena is a React app in `apps/web` that loads the WASM engine from step 5. In a normal **Command Prompt**:
+
+```bat
+cd /d C:\dev\surgeq\apps\web
+npm ci
+npm run dev
+```
+
+Open the address it prints (usually <http://localhost:5173/>). `npm run dev` first copies `build\wasm-release\web\surgeq.{mjs,wasm}` into `apps\web\public\wasm`, so **rebuild WASM (step 5) whenever you change C++**, then refresh the page.
+
+Other commands:
+
+| Command | What it does |
+|---|---|
+| `npm run build` | Type-checks and writes the static site to `apps\web\dist` |
+| `npm run preview` | Serves `dist` locally, like the hosted site |
+| `npm run smoke` | Opens `dist` in Chrome or Edge, runs the dispatch preset to the end and checks the numbers equal the native golden values |
+
+## 8. Native CLI: compare policies without a browser
+
+In **MSYS2 UCRT64** (after step 3):
+
+```bash
+./build/native-release/surgeq_cli run --preset dispatch            # all 5 policies, table
+./build/native-release/surgeq_cli run --preset checkout --classes  # per-class breakdown
+./build/native-release/surgeq_cli run --preset alerts --csv        # machine-readable
+./build/native-release/surgeq_cli run --preset dispatch --load 2000 --seed 7 --selection-only
+./build/native-release/surgeq_cli stress --arrivals 1000000        # 1M-arrival native stress
+```
+
+## 9. VS Code (optional but recommended)
 
 1. Install the extensions **C/C++** (Microsoft) and **CMake Tools** (Microsoft).
 2. Open the `C:\dev\surgeq` folder. `.vscode/settings.json` already tells CMake Tools to use the presets.
@@ -161,6 +194,9 @@ Open <http://localhost:8000/>, enter `257cfb80ffe03b99` as *expected*, click **R
 | `ninja: command not found` / `CMAKE_MAKE_PROGRAM is not set` in cmd | Ninja isn't on the Windows PATH: `winget install Ninja-build.Ninja`, reopen cmd. |
 | `hello_parity` fails with MISMATCH | Real problem: native and WASM disagree, or the hello workload changed. Don't just update the golden file. See docs/DECISIONS.md, "Changing a golden value". |
 | Page stuck on "loading module..." | You opened the file directly. Use the `python -m http.server` step. |
+| Arena says "Could not load the WebAssembly engine" | `apps\web\public\wasm` is missing or old: rebuild WASM (step 5), then `npm run dev` again. |
+| Arena says "engine ABI x does not match UI ABI y" | The `.wasm` is from an older commit. Rebuild WASM (step 5). |
+| `npm ci` fails with an engine error | Node is too old: `winget upgrade OpenJS.NodeJS.LTS`. |
 | Paths with spaces break things | Keep everything under `C:\dev\`. |
 
 ## Sanitizers
