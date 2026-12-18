@@ -25,6 +25,11 @@ cmake --preset wasm-release && cmake --build --preset wasm-release && ctest --pr
 engine/include/surgeq/      public headers (engine: audited scalar headers only)
   ds/indexed_heap.hpp       indexed binary heap with slot -> position map
   ds/ring_buffer.hpp        fixed-capacity circular queue (both ends)
+  ds/slab.hpp               free-list slab with generation-checked handles
+  ds/hash_map.hpp           open addressing, linear probing, backward-shift erase
+  ds/index_list.hpp         doubly linked list over slot ids (two arrays)
+  ds/monotonic_window.hpp   sliding-window max (monotonic deque)
+  ds/log_histogram.hpp      log-bucket latency histogram (8 sub-buckets per 2^k)
   rng.hpp hash.hpp          deterministic RNG and canonical FNV-1a hash
   c_api.h                   C ABI used by the WASM module
 engine/src/                 engine sources (hello workload, C ABI)
@@ -50,6 +55,11 @@ Planned later (not created yet): `engine/src/policy`, `engine/src/sim`, `apps/we
 |---|---|---|---|
 | `IndexedHeap<Key, Less>` | push, pop, top, remove(slot), update(slot), build (heapify), contains | O(log n); top/contains O(1); build O(n) | 12 edge cases + 50 seeds x 1,000 random ops vs `std::set`, heapify vs sort; invariants checked after every op |
 | `RingBuffer<T>` | push/pop at both ends, at(i), front/back | O(1) | 5 edge cases (capacity 1, wraparound, front wrap) + 50 seeds x 1,000 ops vs `std::deque` |
+| `Slab<T>` | allocate, release, get(handle) with generation check | O(1) | exhaustion, double free, stale handles, reset + 50 x 1,000 random |
+| `HashMap<K,V>` / `HashSet<K>` | insert, assign, find, erase (backward shift, no tombstones) | expected O(1) at load <= 3/4 | forced collisions with wraparound, composite keys, full table + 50 x 1,000 vs `std::unordered_map` (good and bad hash) |
+| `IndexList` | push front/back, remove(slot), pop_front, next/prev | O(1) | singleton/first/last/middle + 50 x 1,000 vs `std::list`, forward and reverse walk |
+| `MonotonicMaxWindow` | add(time, value), expire, max | amortised O(1) | equal times/values, overflow flag + 50 x 1,000 vs naive window scan |
+| `LogHistogram` | add, percentile, merge | O(1) add, O(buckets) percentile | every bucket edge round-trips; p50/p95/p99 within one bucket of exact on 50 seeds; merge |
 
 Ties in the heap are broken by slot id, so pop order is a total order and never depends on insertion history. Removing an arbitrary element moves the last element into the hole and sifts it **up or down** as needed; there's a test that fails if only sift-down is done.
 

@@ -58,6 +58,9 @@ endfunction()
 surgeq_add_test(test_indexed_heap)
 surgeq_add_test(test_ring_buffer)
 surgeq_add_test(test_rng_hash)
+surgeq_add_test(test_slab_list)
+surgeq_add_test(test_hash_map)
+surgeq_add_test(test_window_histogram)
 
 # Parity gate: the hello hash must equal the committed golden value in every
 # build (native Debug, native Release, WASM).

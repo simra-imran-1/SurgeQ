@@ -82,3 +82,11 @@ DISPATCH(t):                         // phase 6; phase 5 already expired/promote
 ## Changing a golden value
 
 A golden hash (`tests/fixtures/*golden*`) may only change in a commit that says *why* the output was meant to change (for example, the hello workload changed). Never update one just to make a failing parity test pass: a mismatch between native and WASM is a real bug.
+
+## D10. Hash map deletes by backward shift, not tombstones
+
+The plan's EMPTY/OCCUPIED/TOMBSTONE table is replaced by linear probing with **backward-shift deletion**: on erase, later entries of the same probe run move back into the hole. No tombstones means probe lengths never degrade and no rebuild step is needed. Load is capped at 3/4 and the table never grows during a run (size it for the worst case).
+
+## D11. No arena allocator in the MVP
+
+The arena allocator existed to make byte snapshots possible (D2 removed those). Structures take caller-provided arrays instead; a per-policy `State` struct owns fixed-size storage. Revisit only if checkpoints come back.
