@@ -357,6 +357,64 @@ int cmd_experiment(int argc, char** argv) {
             std::cout << line;
         }
     }
+    // ---- estimate sensitivity and aging/starvation (dispatch preset, load x1.5)
+    std::cout << "\n## Estimate sensitivity (dispatch, load x1.5)\n\nSchedulers only see estimates. Estimate error = uniform "
+                 "+/- this percentage of the class mean. Median over seeds; predicted drops = jobs SurgeQ dropped as "
+                 "\"expired (predicted)\".\n\n| Estimate error | Density value | SurgeQ value | SurgeQ late jobs | SurgeQ predicted drops |\n|---|---|---|---|---|\n";
+    for (std::uint32_t err : {0u, 20u, 50u, 90u}) {
+        std::vector<double> dv, sv, late, pred;
+        for (std::uint64_t seed = 1; seed <= seeds; ++seed) {
+            auto sc = std::make_unique<sim::Scenario>();
+            sim::load_preset(sim::PresetId::Dispatch, sc.get());
+            sc->seed = seed;
+            sc->horizonMs = static_cast<std::int64_t>(horizon);
+            for (std::uint32_t c = 0; c < sc->classCount; ++c) {
+                sc->classes[c].estErrorPct = err;
+                sc->classes[c].ratePerSecMilli = sc->classes[c].ratePerSecMilli * 3u / 2u;
+            }
+            auto trace = std::make_unique<sim::Trace>();
+            if (trace->generate(*sc, sim::kMaxArrivals) != Status::Ok) return 1;
+            dv.push_back(run_value(*sc, *trace, pols[3]));
+            auto s = std::make_unique<sim::Simulator>();
+            (void)s->init(*sc, trace.get(), sim::Policy::SurgeQ);
+            (void)s->run_to_end();
+            sv.push_back(static_cast<double>(s->summary().valueDeliveredPpm) / 10000.0);
+            late.push_back(static_cast<double>(s->metrics().total.outcomes[static_cast<int>(sim::Outcome::Late)]));
+            pred.push_back(static_cast<double>(s->metrics().total.outcomes[static_cast<int>(sim::Outcome::ExpiredPredicted)]));
+        }
+        char line[256];
+        std::snprintf(line, sizeof line, "| +/-%u%% | %.1f%% | %.1f%% | %.0f | %.0f |\n", err, quantile(dv, 0.5), quantile(sv, 0.5),
+                      quantile(late, 0.5), quantile(pred, 0.5));
+        std::cout << line;
+    }
+    std::cout << "\n## Aging and starvation (dispatch, load x1.5)\n\nalpha = how fast waiting raises a job's rank (density units per "
+                 "ms; rho is scaled by 65,536). *Paperwork waited too long* = share of paperwork jobs that left the queue after "
+                 "waiting more than half their deadline. Median over seeds.\n\n| alpha | SurgeQ value | paperwork on time | paperwork waited too long | max wait (ms) |\n|---|---|---|---|---|\n";
+    for (std::uint32_t alpha : {0u, 4u, 64u, 1024u, 16384u}) {
+        std::vector<double> v, onTime, tooLong, maxWait;
+        for (std::uint64_t seed = 1; seed <= seeds; ++seed) {
+            auto sc = std::make_unique<sim::Scenario>();
+            sim::load_preset(sim::PresetId::Dispatch, sc.get());
+            sc->seed = seed;
+            sc->horizonMs = static_cast<std::int64_t>(horizon);
+            sc->params.alpha = alpha;
+            for (std::uint32_t c = 0; c < sc->classCount; ++c) sc->classes[c].ratePerSecMilli = sc->classes[c].ratePerSecMilli * 3u / 2u;
+            auto trace = std::make_unique<sim::Trace>();
+            if (trace->generate(*sc, sim::kMaxArrivals) != Status::Ok) return 1;
+            auto s = std::make_unique<sim::Simulator>();
+            (void)s->init(*sc, trace.get(), sim::Policy::SurgeQ);
+            (void)s->run_to_end();
+            const sim::ClassMetrics& pw = s->metrics().perClass[2];
+            v.push_back(static_cast<double>(s->summary().valueDeliveredPpm) / 10000.0);
+            onTime.push_back(pw.offered ? 100.0 * static_cast<double>(pw.outcomes[static_cast<int>(sim::Outcome::OnTime)]) / static_cast<double>(pw.offered) : 0);
+            tooLong.push_back(pw.offered ? 100.0 * static_cast<double>(pw.waitedTooLong) / static_cast<double>(pw.offered) : 0);
+            maxWait.push_back(static_cast<double>(pw.maxWaitMs));
+        }
+        char line[256];
+        std::snprintf(line, sizeof line, "| %u | %.1f%% | %.1f%% | %.1f%% | %.0f |\n", alpha, quantile(v, 0.5), quantile(onTime, 0.5),
+                      quantile(tooLong, 0.5), quantile(maxWait, 0.5));
+        std::cout << line;
+    }
     return 0;
 }
 

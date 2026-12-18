@@ -43,6 +43,11 @@ add_executable(surgeq_cli native/cli_main.cpp)
 target_link_libraries(surgeq_cli PRIVATE surgeq_core)
 surgeq_warnings(surgeq_cli)
 
+# ---------------------------------------------------------------- benchmarks
+add_executable(surgeq_bench benchmarks/bench_main.cpp)
+target_link_libraries(surgeq_bench PRIVATE surgeq_core)
+surgeq_warnings(surgeq_bench)
+
 # ---------------------------------------------------------------- tests
 # Under Emscripten, CTest runs these through Node automatically
 # (the toolchain sets CMAKE_CROSSCOMPILING_EMULATOR), so the same tests prove

@@ -64,11 +64,36 @@ Ablations at load x1.5 (paired vs full SurgeQ, median [IQR] pp; negative = the r
 | SurgeQ - urgency (window 0) | 92.8% | +0.0 [+0.0, +0.0] |
 | SurgeQ - predicted expiry for protected | 92.8% | +0.0 [+0.0, +0.0] |
 
+## Estimate sensitivity (dispatch, load x1.5)
+
+Schedulers only see estimates. Estimate error = uniform +/- this percentage of the class mean. Median over seeds; predicted drops = jobs SurgeQ dropped as "expired (predicted)".
+
+| Estimate error | Density value | SurgeQ value | SurgeQ late jobs | SurgeQ predicted drops |
+|---|---|---|---|---|
+| +/-0% | 87.5% | 92.9% | 19 | 361 |
+| +/-20% | 88.0% | 92.9% | 14 | 365 |
+| +/-50% | 88.5% | 92.3% | 12 | 382 |
+| +/-90% | 88.0% | 90.8% | 16 | 413 |
+
+## Aging and starvation (dispatch, load x1.5)
+
+alpha = how fast waiting raises a job's rank (density units per ms; rho is scaled by 65,536). *Paperwork waited too long* = share of paperwork jobs that left the queue after waiting more than half their deadline. Median over seeds.
+
+| alpha | SurgeQ value | paperwork on time | paperwork waited too long | max wait (ms) |
+|---|---|---|---|---|
+| 0 | 93.0% | 50.7% | 48.2% | 1879 |
+| 4 | 92.9% | 58.6% | 49.1% | 1881 |
+| 64 | 88.8% | 59.9% | 48.1% | 1881 |
+| 1024 | 88.9% | 59.6% | 48.3% | 1881 |
+| 16384 | 85.8% | 62.4% | 48.8% | 1881 |
+
 ## Reading these results
 
-- **Where SurgeQ wins.** The more overloaded the system, the larger the gap, because the extra capacity goes to high-value work and the work that cannot make its deadline is dropped early instead of running late. Under light load (x0.7) every sensible policy is close, and SurgeQ is not better than priority or density there.
-- **What does the work.** The ablations show that shedding (evicting low-value queued jobs when full) and predicted expiry matter most. Urgent promotion matters for dispatch and alerts. Aging (alpha) has almost no effect on these three presets at the default alpha: it exists for fairness to old low-value work, which these scenarios barely exercise. Selection-only SurgeQ (same drop rules as the baselines) is often no better than density ordering: most of the gain comes from the admission/overflow interventions, not from the comparator alone.
-- **A finding that changed a default (D12).** In the first run, checkout at x2.0 had SurgeQ 12 pp *behind* density: protected payments that could no longer finish in time still occupied the urgent lane and workers, finished late (zero value) and pushed out other payments. Letting predicted expiry also drop protected jobs (outcome "expired (predicted)", never hidden) turned that into +1.9 pp. It is a policy choice, not a free win: a dropped payment may have finished in time if its estimate was pessimistic. The `expireProtected` switch keeps both options.
-- **Not shown here.** Deadline-hit rate can go *down* under SurgeQ while value goes up: it sacrifices many low-value jobs. The CLI's `--classes` flag shows the per-class trade-off.
+- **Where SurgeQ wins.** The more overloaded the system, the larger the gap, because spare capacity goes to high-value work and work that cannot make its deadline is dropped early instead of running late. Under light load (x0.7) every sensible policy is close, and SurgeQ is not better than priority or density there.
+- **What does the work.** The ablations show that shedding (evicting low-value queued jobs when full) and predicted expiry matter most; urgent promotion matters for dispatch. Selection-only SurgeQ (same drop rules as the baselines) is often no better than density ordering: most of the gain comes from the overflow interventions, not from the comparator alone.
+- **Aging is a fairness knob, not a value knob.** At alpha 4 (the default) total value is unchanged while paperwork on-time rises from about 51% to 59%. Larger alpha keeps helping paperwork a little but costs several points of value, because old low-value jobs start beating fresh urgent ones. About half of paperwork still waits more than half its deadline at every alpha: aging does not remove starvation under sustained overload, it only changes who waits.
+- **Estimates.** SurgeQ stays ahead of density even with +/-90% estimate noise, but it drops more jobs as "expired (predicted)" when estimates are worse, and some of those would have made it.
+- **A finding that changed a default (D12).** In the first run, checkout at x2.0 had SurgeQ 12 pp *behind* density: protected payments that could no longer finish in time still took workers, finished late (zero value) and pushed out other payments. Letting predicted expiry also drop protected jobs (reported as "expired (predicted)", never hidden) turned that into +1.9 pp. It is a policy choice, not a free win: a dropped payment might have finished in time if its estimate was pessimistic. The `expireProtected` switch keeps both options and the ablation reports both.
+- **Not shown in these tables.** The deadline-hit rate can go *down* under SurgeQ while value goes up, because it gives up many low-value jobs. `surgeq_cli run --classes` shows the per-class trade-off.
 
-Re-generate on Windows (MSYS2 UCRT64): `./build/native-release/surgeq_cli experiment --seeds 30 > docs/EXPERIMENTS.md` (about 4 seconds).
+The engine is deterministic and bit-identical across native and WASM builds, so these tables are the same on any machine. Re-generate on Windows (MSYS2 UCRT64): `./build/native-release/surgeq_cli experiment --seeds 30 > docs/EXPERIMENTS.md`, then copy this section back in.
