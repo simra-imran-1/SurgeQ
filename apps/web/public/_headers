@@ -1,0 +1,10 @@
+# Netlify headers (ignored by other hosts).
+/wasm/*
+  Content-Type: application/wasm
+  Cache-Control: public, max-age=3600
+/wasm/surgeq.mjs
+  Content-Type: text/javascript
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/index.html
+  Cache-Control: no-cache

@@ -1,0 +1,84 @@
+# Verifies the Windows setup from docs/SETUP_WINDOWS.md on a real Windows
+# machine: MSYS2 UCRT64 g++ for native, emsdk (pinned) from cmd for WASM.
+name: windows
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  native:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [native-debug, native-release]
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            git
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+      - name: Toolchain versions
+        run: |
+          g++ --version
+          cmake --version
+      - name: Build and test (scripts/build_native.sh)
+        run: ./scripts/build_native.sh ${MATRIX_PRESET#native-}
+        env:
+          MATRIX_PRESET: ${{ matrix.preset }}
+          SURGEQ_WERROR: "ON"
+      - name: CLI runs outside MSYS2 (static runtime)
+        shell: cmd
+        run: build\${{ matrix.preset }}\surgeq_cli.exe hello --seed 42 --n 50000
+      - uses: actions/upload-artifact@v4
+        if: matrix.preset == 'native-release'
+        with:
+          name: surgeq-cli-windows
+          path: build/native-release/surgeq_cli.exe
+
+  wasm:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: cmd
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Ninja
+        run: choco install ninja -y --no-progress
+      - name: Install emsdk 7.0.5 (same commands as the setup guide)
+        run: |
+          git clone https://github.com/emscripten-core/emsdk.git C:\dev\emsdk
+          cd /d C:\dev\emsdk
+          call emsdk install 7.0.5
+          call emsdk activate 7.0.5
+      - name: Build and test (scripts\build_wasm.bat)
+        run: call scripts\build_wasm.bat
+        env:
+          SURGEQ_WERROR: "ON"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: "Web app: install, typecheck, build"
+        working-directory: apps/web
+        run: |
+          call npm ci
+          call npm run build
+      - name: "Web app: browser smoke test (Chrome on Windows, compares with native golden)"
+        working-directory: apps/web
+        run: call npm run smoke
+      - uses: actions/upload-artifact@v4
+        with:
+          name: surgeq-web-dist
+          path: apps/web/dist/

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>SurgeQ WASM hello</title>
+  <style>
+    body { font: 15px/1.5 system-ui, sans-serif; background: #0d1117; color: #e6edf3; margin: 40px; }
+    code, input { font-family: ui-monospace, Consolas, monospace; }
+    input { background: #161b22; color: inherit; border: 1px solid #30363d; padding: 4px 8px; width: 9em; }
+    button { padding: 5px 14px; }
+    #out { margin-top: 16px; font-size: 18px; }
+    .ok { color: #3fb950; } .bad { color: #f85149; }
+  </style>
+</head>
+<body>
+  <h1>SurgeQ toolchain check</h1>
+  <p>Runs the same C++ hello workload as <code>surgeq_cli hello</code>, compiled to WebAssembly.
+     The hash must equal the native one.</p>
+  <label>seed <input id="seed" value="42"></label>
+  <label>n <input id="n" value="50000"></label>
+  <label>expected <input id="expect" value="" placeholder="optional"></label>
+  <button id="go">Run</button>
+  <div id="out">loading module...</div>
+  <script type="module">
+    import createSurgeQ from './surgeq.mjs';
+    const out = document.getElementById('out');
+    const mod = await createSurgeQ();
+    out.textContent = `module loaded, ABI ${mod._sq_abi_version()}`;
+    document.getElementById('go').onclick = () => {
+      const seed = BigInt(document.getElementById('seed').value);
+      const n = Number(document.getElementById('n').value);
+      const expect = document.getElementById('expect').value.trim();
+      const t0 = performance.now();
+      const hex = mod.UTF8ToString(mod._sq_hello_hash_hex(Number(seed & 0xffffffffn), Number(seed >> 32n), n));
+      const ms = (performance.now() - t0).toFixed(1);
+      if (!hex) { out.innerHTML = '<span class="bad">invalid input (n must be 1..65536)</span>'; return; }
+      const verdict = !expect ? '' : (expect === hex ? ' <span class="ok">MATCH</span>' : ' <span class="bad">MISMATCH</span>');
+      out.innerHTML = `hash = <code>${hex}</code> (${ms} ms)${verdict}`;
+    };
+  </script>
+</body>
+</html>
