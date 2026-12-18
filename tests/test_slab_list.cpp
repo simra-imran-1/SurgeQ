@@ -38,16 +38,16 @@ struct ListFix {
 
 TEST(slab_allocate_until_full_then_release) {
     SlabFix f(3);
-    Handle h[3];
+    Handle h[3] = {};
     for (auto& x : h) CHECK(f.slab.allocate(&x) == Status::Ok);
-    Handle extra;
+    Handle extra{};
     CHECK(f.slab.allocate(&extra) == Status::Full && f.slab.full());
     CHECK(f.slab.live() == 3 && f.slab.check_invariants());
     f.slab.get(h[1])->a = 77;
     CHECK(f.slab.release(h[1]) == Status::Ok);
     CHECK(f.slab.get(h[1]) == nullptr);           // stale now
     CHECK(f.slab.release(h[1]) == Status::NotPresent);  // double free rejected
-    Handle again;
+    Handle again{};
     CHECK(f.slab.allocate(&again) == Status::Ok);
     CHECK(again.index == h[1].index && again.gen != h[1].gen);  // reused slot, new generation
     CHECK(f.slab.get(again)->a == 0u);            // zeroed on allocate
@@ -69,7 +69,7 @@ TEST(slab_invalid_handles) {
 
 TEST(slab_reset_invalidates_everything) {
     SlabFix f(4);
-    Handle h;
+    Handle h{};
     CHECK(f.slab.allocate(&h) == Status::Ok);
     f.slab.reset();
     CHECK(f.slab.get(h) == nullptr && f.slab.live() == 0 && f.slab.check_invariants());
@@ -85,7 +85,7 @@ TEST(slab_randomized) {
             sqtest::set_context("seed=" + std::to_string(seed) + " op=" + std::to_string(op));
             const auto r = rng.below(4);
             if (r < 2) {
-                Handle h;
+                Handle h{};
                 const Status s = f.slab.allocate(&h);
                 REQUIRE(s == (live.size() == 32 ? Status::Full : Status::Ok));
                 if (s == Status::Ok) {
@@ -102,7 +102,7 @@ TEST(slab_randomized) {
                 dead.push_back(it->second.first);
                 live.erase(it);
             } else if (!dead.empty()) {
-                const Handle h = dead[rng.below(dead.size())];
+                const Handle h = dead[static_cast<std::size_t>(rng.below(dead.size()))];
                 REQUIRE(f.slab.get(h) == nullptr);
                 REQUIRE(f.slab.release(h) != Status::Ok);
             }

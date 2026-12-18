@@ -108,7 +108,7 @@ TEST(histogram_percentiles_vs_exact) {
         for (std::uint64_t p : {50u, 95u, 99u, 100u}) {
             std::uint64_t approx = 0;
             REQUIRE(h.percentile(p, 100, &approx));
-            const std::uint64_t exact = xs[(1000 * p + 99) / 100 - 1];
+            const std::uint64_t exact = xs[static_cast<std::size_t>((1000 * p + 99) / 100 - 1)];
             REQUIRE(approx >= exact);                 // upper edge
             REQUIRE(approx - exact <= exact / 8 + 1);  // within one bucket width
         }

@@ -30,6 +30,9 @@ endif()
 add_library(surgeq_core STATIC
   engine/src/hello.cpp
   engine/src/c_api.cpp
+  engine/src/sim/scenario.cpp
+  engine/src/sim/trace.cpp
+  engine/src/sim/simulator.cpp
 )
 target_include_directories(surgeq_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/engine/include)
 surgeq_warnings(surgeq_core)
@@ -61,12 +64,24 @@ surgeq_add_test(test_rng_hash)
 surgeq_add_test(test_slab_list)
 surgeq_add_test(test_hash_map)
 surgeq_add_test(test_window_histogram)
+surgeq_add_test(test_sim)
 
 # Parity gate: the hello hash must equal the committed golden value in every
 # build (native Debug, native Release, WASM).
 file(STRINGS ${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/hello_golden.txt SURGEQ_HELLO_GOLDEN LIMIT_COUNT 1)
 add_test(NAME hello_parity
          COMMAND surgeq_cli hello --seed 42 --n 50000 --expect ${SURGEQ_HELLO_GOLDEN})
+
+# Simulation parity gate: all presets x all policies at seed 42 must produce
+# exactly the committed CSV (trace hash, metrics, result hash) in every build.
+foreach(preset dispatch checkout alerts)
+  add_test(NAME sim_parity_${preset}
+           COMMAND ${CMAKE_COMMAND}
+                   "-DCMD=$<TARGET_FILE:surgeq_cli>;run;--preset;${preset};--csv"
+                   "-DEMULATOR=${CMAKE_CROSSCOMPILING_EMULATOR}"
+                   -DGOLDEN=${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/sim_golden_${preset}.csv
+                   -P ${CMAKE_CURRENT_SOURCE_DIR}/scripts/compare_output.cmake)
+endforeach()
 
 # Engine rule: only audited scalar headers, no STL containers/algorithms.
 add_test(NAME engine_include_audit
