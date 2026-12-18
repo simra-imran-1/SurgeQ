@@ -1,0 +1,59 @@
+# SurgeQ
+
+A deadline- and value-aware job scheduler written in C++17 with hand-written data structures, plus a WebAssembly "Policy Arena" that runs the same engine in the browser.
+
+**Status:** week 1 (P0 toolchain proof + first P1 structures). Simulation only; no real dispatch data.
+
+## Quick start
+
+First time on Windows? Follow **[docs/SETUP_WINDOWS.md](docs/SETUP_WINDOWS.md)**.
+
+```bash
+# native (MSYS2 UCRT64 terminal)
+cmake --preset native-debug && cmake --build --preset native-debug && ctest --preset native-debug
+./build/native-debug/surgeq_cli hello            # hash=257cfb80ffe03b99
+```
+
+```bat
+:: WebAssembly (Command Prompt, after C:\dev\emsdk\emsdk_env.bat)
+cmake --preset wasm-release && cmake --build --preset wasm-release && ctest --preset wasm-release
+```
+
+## Layout
+
+```text
+engine/include/surgeq/      public headers (engine: audited scalar headers only)
+  ds/indexed_heap.hpp       indexed binary heap with slot -> position map
+  ds/ring_buffer.hpp        fixed-capacity circular queue (both ends)
+  rng.hpp hash.hpp          deterministic RNG and canonical FNV-1a hash
+  c_api.h                   C ABI used by the WASM module
+engine/src/                 engine sources (hello workload, C ABI)
+native/                     CLI driver (STL allowed here)
+tests/                      tests with STL oracles; fixtures/ holds golden hashes
+tools/wasm-hello/           browser page + Node script for the WASM hello check
+scripts/                    include audit, build helpers
+docs/                       Windows setup, decisions record
+```
+
+Planned later (not created yet): `engine/src/policy`, `engine/src/sim`, `apps/web`, `benchmarks`.
+
+## Rules the build enforces
+
+- **No STL containers or algorithms in `engine/`.** Allowed headers: `<cstdint> <cstddef> <cstring> <type_traits> <limits> <new>` (and `<stdint.h>` in the C header). The `engine_include_audit` test fails otherwise.
+- **No exceptions or RTTI in the engine** (`-fno-exceptions -fno-rtti`); operations return `surgeq::Status`.
+- **Bit-identical results** native vs WASM: unsigned 64-bit RNG, explicit little-endian hashing, no floating point in anything hashed, no `-ffast-math`. `hello_parity` checks every build against `tests/fixtures/hello_golden.txt`.
+- Strict warnings: `-Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow`. Configure with `-DSURGEQ_WERROR=ON` to make them errors (the week 1 code builds clean with it).
+
+## Structures so far
+
+| Structure | Operations | Cost | Tests |
+|---|---|---|---|
+| `IndexedHeap<Key, Less>` | push, pop, top, remove(slot), update(slot), build (heapify), contains | O(log n); top/contains O(1); build O(n) | 12 edge cases + 50 seeds x 1,000 random ops vs `std::set`, heapify vs sort; invariants checked after every op |
+| `RingBuffer<T>` | push/pop at both ends, at(i), front/back | O(1) | 5 edge cases (capacity 1, wraparound, front wrap) + 50 seeds x 1,000 ops vs `std::deque` |
+
+Ties in the heap are broken by slot id, so pop order is a total order and never depends on insertion history. Removing an arbitrary element moves the last element into the hole and sifts it **up or down** as needed; there's a test that fails if only sift-down is done.
+
+## Docs
+
+- [docs/SETUP_WINDOWS.md](docs/SETUP_WINDOWS.md): toolchain install, build, troubleshooting
+- [docs/DECISIONS.md](docs/DECISIONS.md): settled decisions that override the implementation plan, including pseudocode fixes
