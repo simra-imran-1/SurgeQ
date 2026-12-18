@@ -88,3 +88,8 @@ Ties in the heap are broken by slot id, so pop order is a total order and never 
 - [docs/SETUP_WINDOWS.md](docs/SETUP_WINDOWS.md): toolchain install, build, troubleshooting
 - [docs/DECISIONS.md](docs/DECISIONS.md): settled decisions that override the implementation plan, including pseudocode fixes
 - [docs/ABI.md](docs/ABI.md): the C ABI and frame layout used by the browser
+- [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md): 30-seed paired results, ablations, estimate sensitivity, aging
+- [docs/BENCHMARKS.md](docs/BENCHMARKS.md): indexed heap vs sorted array and std::sort
+- [docs/COURSE.md](docs/COURSE.md): structure map, complexity, viva answers, report commands
+- [docs/VIDEO.md](docs/VIDEO.md): 3-minute video storyboard
+- [docs/DEPLOY.md](docs/DEPLOY.md): building and publishing the static site
