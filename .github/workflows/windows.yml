@@ -82,3 +82,15 @@ jobs:
         with:
           name: surgeq-web-dist
           path: apps/web/dist/
+      # Publishes the tested build to Netlify on pushes to main, once the two
+      # repository secrets exist (docs/DEPLOY.md). Skipped quietly otherwise.
+      - name: "Deploy to Netlify (main only, needs NETLIFY_AUTH_TOKEN and NETLIFY_SITE_ID secrets)"
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        working-directory: apps/web
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        run: |
+          if "%NETLIFY_AUTH_TOKEN%"=="" (echo No Netlify secrets set: skipping deploy & exit /b 0)
+          if "%NETLIFY_SITE_ID%"=="" (echo No Netlify secrets set: skipping deploy & exit /b 0)
+          call npx --yes netlify-cli@latest deploy --dir=dist --prod --no-build --message "%GITHUB_SHA%"

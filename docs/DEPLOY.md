@@ -23,6 +23,16 @@ Or drag the `dist` folder onto <https://app.netlify.com/drop>. `public/_headers`
 
 After deploying, open the site, open **Simulator**, press the jump-to-end button (⏭), and check FIFO shows **48.0%** and SurgeQ **96.1%** on the default dispatch scenario (seed 42). Those are the native golden values.
 
+## Automatic deploys from GitHub (recommended)
+
+The Windows workflow can publish every tested push to `main`, so the live site always matches the code:
+
+1. Netlify → **User settings → Applications → Personal access tokens → New access token**. Copy it.
+2. Netlify → your site (surgeq-simulator) → **Site configuration → General → Site details**: copy the **Site ID**.
+3. GitHub → the SurgeQ repo → **Settings → Secrets and variables → Actions → New repository secret**: add `NETLIFY_AUTH_TOKEN` (the token) and `NETLIFY_SITE_ID` (the Site ID).
+
+From then on, the last step of the `wasm` job deploys `dist` after the build and browser smoke test pass. Without the secrets the step just prints that it skipped.
+
 ## Offline backup for recording
 
 Keep a copy of `dist` and run `npm run preview` (or `python -m http.server` inside `dist`). Nothing on the page needs the internet: no fonts, analytics or CDNs.
