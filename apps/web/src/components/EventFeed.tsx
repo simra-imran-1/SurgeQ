@@ -6,8 +6,7 @@ interface Props { frame: Frame | undefined; classes: ClassInfo[]; onInspect: (id
 export function EventFeed({ frame, classes, onInspect }: Props) {
   const items = frame ? [...frame.log].reverse() : [];
   return (
-    <section className="panel" aria-label="Recent events">
-      <h2>Events <span className="h2-tag">{frame ? POLICIES[frame.policy] : ''}</span></h2>
+    <section aria-label={`Recent events: ${frame ? POLICIES[frame.policy] : ''}`}>
       <div className="feed" aria-live="off">
         {items.length === 0 && <div className="muted">Press Play.</div>}
         {items.map((e, i) => {

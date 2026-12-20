@@ -11,18 +11,17 @@ const flagText = (f: number) =>
 export function Inspector({ records, classes, policies, onClose }: Props) {
   if (!records || records.length === 0) {
     return (
-      <section className="panel" aria-label="Job inspector">
-        <h2>Job inspector</h2>
-        <p className="muted">Click any job to follow it under each policy.</p>
+      <section aria-label="Job inspector">
+        <p className="muted">Click any job (a queue token, a worker, a heap node or an event) to follow it under each policy.</p>
       </section>
     );
   }
   const j = records[0];
   const c = classes[j.cls];
   return (
-    <section className="panel" aria-label="Job inspector">
+    <section aria-label="Job inspector">
       <div className="row" style={{ justifyContent: 'space-between' }}>
-        <h2 style={{ margin: 0 }}>Job #{j.id}</h2>
+        <h3 className="job-title">Job #{j.id}</h3>
         <button className="btn small" onClick={onClose}>Close</button>
       </div>
       <dl className="kv" style={{ marginTop: 10 }}>
@@ -41,7 +40,7 @@ export function Inspector({ records, classes, policies, onClose }: Props) {
           {records.map((r, lane) => (
             <tr key={lane}>
               <td>{POLICIES[policies[lane]]}</td>
-              <td style={{ color: r.outcome === 1 ? 'var(--good)' : r.outcome === 0 ? 'var(--muted)' : '#ff8a6b' }}>{OUTCOMES[r.outcome]}</td>
+              <td style={{ color: r.outcome === 1 ? 'var(--good)' : r.outcome === 0 ? 'var(--muted)' : 'var(--bad)' }}>{OUTCOMES[r.outcome]}</td>
               <td>{r.endTime === null ? '—' : `${(r.endTime / 1000).toFixed(3)} s`}</td>
               <td>{r.attempts}</td>
             </tr>

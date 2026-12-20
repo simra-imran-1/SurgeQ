@@ -45,7 +45,7 @@ try {
   await page.click('[aria-label="Jump to end"]');
   await page.waitForFunction(() => document.querySelector('.timeline .num')?.textContent?.startsWith('01:00.0'), null, { timeout: 30000 });
   await page.waitForTimeout(300);
-  const values = await page.$$eval('.lane .score .big', (els) => els.map((e) => e.textContent));
+  const values = await page.$$eval('.lane .score .big', (els) => els.map((e) => e.getAttribute('data-value')));
   const want = [expect('FIFO'), expect('SurgeQ')];
   console.log(`browser: ${values.join(' / ')}   golden: ${want.join(' / ')}`);
   if (values[0] !== want[0] || values[1] !== want[1]) { console.error('MISMATCH with native golden'); failed = true; }
@@ -54,7 +54,7 @@ try {
   await page.waitForTimeout(500);
   await page.click('[aria-label="Jump to end"]');
   await page.waitForTimeout(800);
-  const again = await page.$$eval('.lane .score .big', (els) => els.map((e) => e.textContent));
+  const again = await page.$$eval('.lane .score .big', (els) => els.map((e) => e.getAttribute('data-value')));
   if (again.join() !== values.join()) { console.error(`re-run differs: ${again.join(' / ')}`); failed = true; }
   if (errors.length) { console.error('page errors:\n' + errors.join('\n')); failed = true; }
 } finally {

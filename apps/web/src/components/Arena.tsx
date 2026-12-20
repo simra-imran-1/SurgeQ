@@ -10,6 +10,7 @@ import { Inspector } from './Inspector';
 import { Lane } from './Lane';
 import { ScenarioDrawer } from './ScenarioDrawer';
 import { Timeline } from './Timeline';
+import { captions } from '../explain';
 
 export function Arena() {
   const { state, load, play, pause, seek, step, setSpeed, inspect } = useEngine();
@@ -18,6 +19,12 @@ export function Arena() {
   const [selected, setSelected] = useState<number | null>(null);
   const [focusLane, setFocusLane] = useState<number | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [tab, setTab] = useState<'heap' | 'job' | 'events'>('heap');
+  const [explain, setExplain] = useState<boolean>(() => { try { return localStorage.getItem('surgeq.explain') !== '0'; } catch { return true; } });
+  const setExplainSaved = useCallback((on: boolean) => {
+    setExplain(on);
+    try { localStorage.setItem('surgeq.explain', on ? '1' : '0'); } catch { /* private mode */ }
+  }, []);
   const resumeAt = useRef<number | null>(null);
 
   const apply = useCallback((s: Settings, keepTime = false) => {
@@ -49,7 +56,7 @@ export function Arena() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.t, selected]);
 
-  const onInspect = useCallback((id: number) => setSelected(id), []);
+  const onInspect = useCallback((id: number) => { setSelected(id); setTab('job'); }, []);
 
   const setPolicy = (lane: number, p: PolicyId) => {
     const policies = settings.policies.slice() as PolicyId[];
@@ -86,11 +93,13 @@ export function Arena() {
         if (state.playing) pause(); else play();
       } else if (e.key === 's' || e.key === 'S') {
         surge();
+      } else if (e.key === 'e' || e.key === 'E') {
+        setExplainSaved(!explain);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [state.playing, play, pause, surge]);
+  }, [state.playing, play, pause, surge, explain, setExplainSaved]);
 
   useEffect(() => {
     if (!toast) return;
@@ -110,62 +119,82 @@ export function Arena() {
   }
 
   const frames = state.frames;
-  const three = settings.policies.length === 3;
   const surgeqLane = settings.policies.indexOf(4);
-  const xrayLane = focusLane ?? (surgeqLane >= 0 ? surgeqLane : settings.policies.length - 1);
+  const xrayLane = focusLane !== null && focusLane < settings.policies.length ? focusLane : (surgeqLane >= 0 ? surgeqLane : settings.policies.length - 1);
   // Headline comparison (D7): best lane vs each other lane, in percentage points.
   const best = frames.length ? frames.reduce((b, f, i) => (f.valuePpm > frames[b].valuePpm ? i : b), 0) : 0;
+  const started = frames.length > 1 && frames[best].eligibleValue > 0;
+  const surging = info.phases.some((p) => state.t >= p.startMs && state.t < p.endMs);
 
   return (
-    <>
-      <div className="arena-head">
-        <h1>{PRESETS[settings.preset].name}</h1>
-        <span className="spacer" />
-        <button className="btn hot" onClick={surge} disabled={surgeBlocked} aria-keyshortcuts="S" title="Add a x4 traffic surge for 10 s at the current time (S)">Surge</button>
-        <button className="btn" onClick={() => setEditing((e) => !e)} aria-expanded={editing}>{editing ? 'Close' : 'Settings'}</button>
+    <div className="arena">
+      <div className="mobile-note">
+        <h1>Open SurgeQ on a laptop</h1>
+        <p className="muted">The simulator shows several queues side by side and needs a wider screen. The home page and How it works read fine here.</p>
+        <a className="btn primary lg" href="#/">Back to home</a>
       </div>
-      {editing && <ScenarioDrawer key={JSON.stringify(settings)} settings={settings} info={info} invalid={state.invalid} onApply={(s) => { apply(s); }} />}
-      {!editing && state.invalid && <div className="error" role="alert">Invalid: {state.invalid.field}: {state.invalid.message}</div>}
-      {toast && <div className="toast" role="status">{toast}</div>}
+      <div className="arena-body">
+        <div className="arena-head">
+          <h1>{PRESETS[settings.preset].name}</h1>
+          <span className="spacer" />
+          <button className="btn hot" onClick={surge} disabled={surgeBlocked} aria-keyshortcuts="S" title="Add a x4 traffic surge for 10 s at the current time (S)">Surge</button>
+          <button className="btn" onClick={() => setEditing((e) => !e)} aria-expanded={editing}>{editing ? 'Close' : 'Settings'}</button>
+        </div>
+        {editing && <ScenarioDrawer key={JSON.stringify(settings)} settings={settings} info={info} invalid={state.invalid} onApply={(s) => { apply(s); }} />}
+        {!editing && state.invalid && <div className="error" role="alert">Invalid: {state.invalid.field}: {state.invalid.message}</div>}
+        {toast && <div className="toast" role="status">{toast}</div>}
 
-      <div className={`lanes ${three ? 'three' : 'two'}`}>
-        {settings.policies.map((p, lane) => (
-          <Lane key={lane} lane={lane} frame={frames[lane]} series={state.series[lane] ?? []} classes={info.classes}
-            horizonMs={info.horizonMs} queueCapacity={info.queueCapacity} policy={p}
-            onPolicy={(np) => setPolicy(lane, np)} onInspect={onInspect} selected={selected} />
-        ))}
-      </div>
-
-      {frames.length > 1 && frames[best].eligibleValue > 0 && (
-        <section className="compare" aria-label="Comparison">
-          <span className="who-best">{POLICIES[settings.policies[best]]}</span>
-          <span className="muted">delivers more value than</span>
-          {frames.map((f, i) => i === best ? null : (
-            <span key={i} className="vs">
-              <span>{POLICIES[settings.policies[i]]}</span>
-              <span className="gap pos">+{((frames[best].valuePpm - f.valuePpm) / 10000).toFixed(1)} pp</span>
-            </span>
-          ))}
+        <section className="compare" aria-label="Comparison" aria-live="off">
+          {started ? (
+            <>
+              <span className="who-best">{POLICIES[settings.policies[best]]}</span>
+              <span className="muted">keeps more value than</span>
+              {frames.map((f, i) => i === best ? null : (
+                <span key={i} className="vs">
+                  <span>{POLICIES[settings.policies[i]]}</span>
+                  <span className="gap">+{((frames[best].valuePpm - f.valuePpm) / 10000).toFixed(1)} pp</span>
+                </span>
+              ))}
+            </>
+          ) : <span className="muted">Every lane gets exactly the same traffic. Press Play and watch where they split.</span>}
         </section>
-      )}
 
-      <Timeline info={info} t={state.t} playing={state.playing} speed={state.speed}
-        onPlay={play} onPause={pause} onSeek={seek} onStep={step} onSpeed={setSpeed}
-        onReset={() => { pause(); seek(0); }} onRunToEnd={() => { pause(); seek(info.horizonMs); }} />
-
-      {settings.policies.length > 1 && (
-        <div className="seg" role="group" aria-label="Show heap and events for">
-          {settings.policies.map((p, i) => (
-            <button key={i} aria-pressed={xrayLane === i} onClick={() => setFocusLane(i)}>{POLICIES[p]}</button>
+        <div className={`lanes n${settings.policies.length}`}>
+          {settings.policies.map((p, lane) => (
+            <Lane key={lane} lane={lane} frame={frames[lane]} series={state.series[lane] ?? []} classes={info.classes}
+              horizonMs={info.horizonMs} queueCapacity={info.queueCapacity} policy={p}
+              captions={explain ? captions(frames[lane], info.classes) : null} surging={surging}
+              onPolicy={(np) => setPolicy(lane, np)} onInspect={onInspect} selected={selected} />
           ))}
         </div>
-      )}
-      <div className="bottom">
-        <HeapXray frame={frames[xrayLane]} classes={info.classes} onInspect={onInspect} selected={selected} />
-        <Inspector records={selected === null ? null : state.job} classes={info.classes} policies={settings.policies}
-          onClose={() => { setSelected(null); inspect(null); }} />
-        <EventFeed frame={frames[xrayLane]} classes={info.classes} onInspect={onInspect} />
+
+        <section className="panel tabs-panel">
+          <div className="tabbar">
+            <div role="tablist" aria-label="Inspect" className="tabs">
+              {([['heap', 'Heap X-ray'], ['job', 'Job inspector'], ['events', 'Events']] as const).map(([id, label]) => (
+                <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>{label}</button>
+              ))}
+            </div>
+            {tab !== 'job' && settings.policies.length > 1 && (
+              <div className="seg" role="group" aria-label="Lane to show">
+                {settings.policies.map((p, i) => (
+                  <button key={i} aria-pressed={xrayLane === i} onClick={() => setFocusLane(i)}>{POLICIES[p]}</button>
+                ))}
+              </div>
+            )}
+          </div>
+          <div role="tabpanel">
+            {tab === 'heap' && <HeapXray frame={frames[xrayLane]} classes={info.classes} onInspect={onInspect} selected={selected} />}
+            {tab === 'job' && <Inspector records={selected === null ? null : state.job} classes={info.classes} policies={settings.policies}
+              onClose={() => { setSelected(null); inspect(null); }} />}
+            {tab === 'events' && <EventFeed frame={frames[xrayLane]} classes={info.classes} onInspect={onInspect} />}
+          </div>
+        </section>
+
+        <Timeline info={info} t={state.t} playing={state.playing} speed={state.speed} explain={explain} onExplain={setExplainSaved}
+          onPlay={play} onPause={pause} onSeek={seek} onStep={step} onSpeed={setSpeed}
+          onReset={() => { pause(); seek(0); }} onRunToEnd={() => { pause(); seek(info.horizonMs); }} />
       </div>
-    </>
+    </div>
   );
 }

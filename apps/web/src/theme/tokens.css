@@ -1,23 +1,34 @@
 /* Theme tokens. Swapping the theme means editing this file only. */
 :root {
-  --bg: #050505;
-  --surface: #101010;
-  --surface-2: #171717;
-  --fg: #ffffff;
-  --muted: #a0a0a0;
-  --faint: #5c5c5c;
+  /* Surfaces: one cool-grey ladder. */
+  --bg: #0a0a0b;
+  --surface: #111113;
+  --surface-2: #18181b;
+  --surface-3: #202024;
+  --border: #1f1f22;
+  --border-strong: #2e2e33;
+  /* Text */
+  --fg: #ededed;
+  --muted: #8b8b93;
+  --faint: #7a7a83;
+  /* Meaning: orange = pressure and loss (and the brand), mint = good outcome, amber = capacity change. */
   --accent: #ff4b1f;
   --hot: #ff3b14;
-  --protected: #d9f1ff;
-  --good: #4ade80;
+  --bad: #ff7a59;
+  --good: #5eead4;
   --warn: #fbbf24;
-  --border: #303030;
-  --radius-control: 8px;
-  --radius-panel: 18px;
-  /* Syne for titles, metrics and text; Syne Mono for table data. Both bundled (no CDN). */
-  --font: "Syne Variable", Syne, "Segoe UI", system-ui, sans-serif;
+  --protected: #d9f1ff;
+  /* Type: Syne for headlines and scores, Inter for text, Syne Mono for data. */
   --display: "Syne Variable", Syne, "Segoe UI", system-ui, sans-serif;
+  --font: "Inter Variable", Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
   --mono: "Syne Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
-  --shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 20px 40px rgba(0, 0, 0, 0.45);
+  /* Type scale (px): 12 14 16 20 28 44 64 */
+  --fs-xs: 12px; --fs-sm: 14px; --fs-md: 16px; --fs-lg: 20px; --fs-xl: 28px; --fs-2xl: 44px; --fs-3xl: 64px;
+  /* Spacing: 8 px grid */
+  --s1: 8px; --s2: 16px; --s3: 24px; --s4: 32px; --s6: 48px; --s8: 64px;
+  --radius-control: 8px;
+  --radius-panel: 16px;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 16px 40px rgba(0, 0, 0, 0.4);
   color-scheme: dark;
 }

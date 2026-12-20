@@ -25,8 +25,7 @@ export function HeapXray({ frame, classes, onInspect, selected }: Props) {
     : frame.policy === 3 ? 'Max-heap by value per ms'
     : 'Max-heap by aged value per ms';
   return (
-    <section className="panel heap" aria-label="Heap X-ray">
-      <h2>Heap X-ray <span className="h2-tag">{policy}</span></h2>
+    <section className="heap" aria-label={`Heap X-ray: ${policy}`}>
       <div className="muted sub">{heapName} · top {Math.min(31, main.length)} of {frame?.ready ?? 0}</div>
       {frame?.policy === 4 && (
         <div className="row" style={{ fontSize: 12, marginBottom: 6 }}>
@@ -41,7 +40,7 @@ export function HeapXray({ frame, classes, onInspect, selected }: Props) {
         {main.map((_, i) => {
           if (i === 0) return null;
           const p = pos(i), q = pos(Math.floor((i - 1) / 2));
-          return <line key={`l${i}`} x1={q.x} y1={q.y} x2={p.x} y2={p.y} stroke="#333" />;
+          return <line key={`l${i}`} x1={q.x} y1={q.y} x2={p.x} y2={p.y} stroke="#2a2a30" />;
         })}
         {main.map((n, i) => {
           const p = pos(i);
@@ -50,14 +49,14 @@ export function HeapXray({ frame, classes, onInspect, selected }: Props) {
             <g key={n.id} className="node" transform={`translate(${p.x},${p.y})`} tabIndex={0} role="button"
               aria-label={`Heap index ${i}: job ${n.id}, ${classes[n.cls]?.name ?? ''}`}
               onClick={() => onInspect(n.id)} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onInspect(n.id)}>
-              <circle className="bg" r={15} fill="#0b0b0b" stroke={sel ? 'var(--accent)' : i === 0 ? '#fff' : '#3a3a3a'} strokeWidth={sel || i === 0 ? 2 : 1} />
+              <circle className="bg" r={15} fill="#0e0e10" stroke={sel ? 'var(--accent)' : i === 0 ? 'var(--fg)' : '#38383f'} strokeWidth={sel || i === 0 ? 2 : 1} />
               <GlyphShape kind={glyphKind(classes, n.cls)} size={10} y={-3} />
-              <text y={11} textAnchor="middle" fontSize={8} fill="#a0a0a0" fontFamily="var(--mono)">#{n.id}</text>
-              <text y={-19} textAnchor="middle" fontSize={8} fill="#5c5c5c" fontFamily="var(--mono)">[{i}]</text>
+              <text y={11} textAnchor="middle" fontSize={8} fill="#9a9aa3" fontFamily="var(--mono)">#{n.id}</text>
+              <text y={-19} textAnchor="middle" fontSize={8} fill="#6e6e78" fontFamily="var(--mono)">[{i}]</text>
             </g>
           );
         })}
-        {main.length === 0 && <text x={W / 2} y={H / 2} textAnchor="middle" fill="#5c5c5c">no ready jobs</text>}
+        {main.length === 0 && <text x={W / 2} y={H / 2} textAnchor="middle" fill="#7a7a83">no jobs waiting</text>}
       </svg>
     </section>
   );

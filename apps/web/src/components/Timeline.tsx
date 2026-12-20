@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { ScenarioInfo } from '../engine/protocol';
 import { clock } from '../format';
@@ -7,6 +8,8 @@ interface Props {
   t: number;
   playing: boolean;
   speed: number;
+  explain: boolean;
+  onExplain: (on: boolean) => void;
   onPlay: () => void;
   onPause: () => void;
   onSeek: (t: number) => void;
@@ -34,9 +37,29 @@ function IconBtn({ label, onClick, children }: { label: string; onClick: () => v
   return <button className="icon-btn" onClick={onClick} aria-label={label} title={label}>{children}</button>;
 }
 
-export function Timeline({ info, t, playing, speed, onPlay, onPause, onSeek, onStep, onSpeed, onReset, onRunToEnd }: Props) {
+const SHORTCUTS: [string, string][] = [
+  ['Space', 'Play or pause'], ['S', 'Add a traffic surge'], ['← →', 'Step 100 ms (on the timeline)'],
+  ['Shift + ← →', 'Step 1 s'], ['E', 'Explain decisions on or off'], ['?', 'Show these shortcuts'],
+];
+
+export function Timeline({ info, t, playing, speed, explain, onExplain, onPlay, onPause, onSeek, onStep, onSpeed, onReset, onRunToEnd }: Props) {
   const H = info.horizonMs;
   const now = Math.min(Math.max(0, t), H);
+  const [help, setHelp] = useState(false);
+  const helpRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+      if (e.key === '?') setHelp((h) => !h);
+      else if (e.key === 'Escape') setHelp(false);
+    };
+    const onClick = (e: MouseEvent) => { if (helpRef.current && !helpRef.current.contains(e.target as Node)) setHelp(false); };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('mousedown', onClick);
+    return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('mousedown', onClick); };
+  }, []);
+  const inSurge = info.phases.some((p) => now >= p.startMs && now < p.endMs);
   return (
     <section className="timeline" aria-label="Timeline">
       <div className="transport">
@@ -55,28 +78,37 @@ export function Timeline({ info, t, playing, speed, onPlay, onPause, onSeek, onS
             {SPEEDS.map((s) => <option key={s} value={s}>{s}x</option>)}
           </select>
         </label>
+        <label className="switch" title="Explain each decision in words (E)">
+          <input type="checkbox" checked={explain} onChange={(e) => onExplain(e.target.checked)} aria-keyshortcuts="E" />
+          <span className="knob" aria-hidden="true" /> Explain
+        </label>
+        <div className="track">
+          {info.phases.map((p, i) => (
+            <div key={i} className={`band${now >= p.startMs && now < p.endMs ? ' live' : ''}`} title={`Traffic surge x${p.multiplier}, ${p.startMs / 1000}-${p.endMs / 1000} s`}
+              style={{ left: `${(p.startMs / H) * 100}%`, width: `${((p.endMs - p.startMs) / H) * 100}%` }} />
+          ))}
+          {info.capacityEvents.map((e, i) => (
+            <div key={i} className="ev" title={`${e.workers} workers from ${e.atMs / 1000} s`} style={{ left: `${(e.atMs / H) * 100}%` }} />
+          ))}
+          <input type="range" min={0} max={H} step={10} value={now} aria-label="Virtual time (ms)"
+            onChange={(e) => onSeek(Number(e.target.value))}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                e.preventDefault();
+                onStep((e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 1000 : 100));
+              }
+            }} />
+        </div>
         <span className="num clock">{clock(now)}<span className="faint"> / {clock(H)}</span></span>
-      </div>
-      <div className="track">
-        {info.phases.map((p, i) => (
-          <div key={i} className="band" title={`Traffic surge x${p.multiplier}, ${p.startMs / 1000}-${p.endMs / 1000} s`}
-            style={{ left: `${(p.startMs / H) * 100}%`, width: `${((p.endMs - p.startMs) / H) * 100}%` }} />
-        ))}
-        {info.capacityEvents.map((e, i) => (
-          <div key={i} className="ev" title={`${e.workers} workers from ${e.atMs / 1000} s`} style={{ left: `${(e.atMs / H) * 100}%` }} />
-        ))}
-        <input type="range" min={0} max={H} step={10} value={now} aria-label="Virtual time (ms)"
-          onChange={(e) => onSeek(Number(e.target.value))}
-          onKeyDown={(e) => {
-            if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-              e.preventDefault();
-              onStep((e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 1000 : 100));
-            }
-          }} />
-      </div>
-      <div className="legend">
-        <span><i className="sw-surge" /> surge</span>
-        <span><i className="sw-cap" /> capacity change</span>
+        {inSurge && <span className="surge-tag">surge</span>}
+        <div className="help" ref={helpRef}>
+          <button className="icon-btn" aria-label="Keyboard shortcuts" aria-expanded={help} title="Keyboard shortcuts (?)" onClick={() => setHelp((h) => !h)}>?</button>
+          {help && (
+            <div className="popover" role="dialog" aria-label="Keyboard shortcuts">
+              <dl>{SHORTCUTS.map(([k, d]) => <div key={k}><dt><kbd>{k}</kbd></dt><dd>{d}</dd></div>)}</dl>
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );

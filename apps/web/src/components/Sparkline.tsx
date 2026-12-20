@@ -17,10 +17,10 @@ export function Sparkline({ points, horizonMs, queueCapacity, now }: Props) {
   const depthArea = `${path((p) => depthY(p.depth))}L${x(points[points.length - 1].time)},${H}L0,${H}Z`;
   return (
     <svg className="spark" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img"
-      aria-label="Queue depth (orange area) and cumulative value delivered (white line) over time">
+      aria-label="Queue depth (orange area) and cumulative value delivered (mint line) over time">
       <path d={depthArea} fill="rgba(255,75,31,0.28)" />
-      <path d={path(valueY)} fill="none" stroke="#fff" strokeWidth={1.6} vectorEffect="non-scaling-stroke" />
-      <line x1={x(now)} x2={x(now)} y1={0} y2={H} stroke="#666" strokeDasharray="2 3" vectorEffect="non-scaling-stroke" />
+      <path d={path(valueY)} fill="none" stroke="var(--good)" strokeWidth={1.6} vectorEffect="non-scaling-stroke" />
+      <line x1={x(now)} x2={x(now)} y1={0} y2={H} stroke="#55555c" strokeDasharray="2 3" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }
