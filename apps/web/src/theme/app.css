@@ -62,6 +62,8 @@ label.field { display: flex; flex-direction: column; gap: 4px; font-size: var(--
 }
 .arena-head h1 { font-size: var(--fs-lg); margin: 0; font-weight: 800; }
 .arena-head .spacer { flex: 1; }
+.key { display: flex; gap: var(--s2); font-size: var(--fs-xs); color: var(--muted); }
+.key span { display: inline-flex; align-items: center; gap: 6px; }
 .compare { display: flex; gap: var(--s2); align-items: baseline; flex-wrap: wrap; font-size: var(--fs-sm); padding-left: var(--s3); border-left: 1px solid var(--border-strong); }
 .compare:empty { display: none; }
 .compare .who-best { font-family: var(--display); font-weight: 800; font-size: var(--fs-md); }
@@ -98,7 +100,7 @@ select.policy option { font-family: var(--font); font-size: var(--fs-sm); backgr
 .depthbar > div { height: 100%; background: linear-gradient(90deg, #ffa07a, var(--accent)); transition: width 0.2s var(--ease); }
 .tokens { display: flex; flex-wrap: wrap; gap: 4px; position: relative; min-height: 18px; }
 .token { width: 16px; height: 16px; padding: 0; border: 0; background: none; cursor: pointer; display: inline-grid; place-items: center; border-radius: 4px; }
-.token.sel { outline: 2px solid var(--accent); }
+.token.sel { outline: 2px solid var(--accent); outline-offset: 1px; }
 .token.just { animation: justpulse .6s var(--ease); }
 .tokens .more { font-size: var(--fs-xs); align-self: center; }
 .tokens .empty { color: var(--muted); font-size: var(--fs-sm); }

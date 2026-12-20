@@ -10,6 +10,7 @@ import { Inspector } from './Inspector';
 import { Lane } from './Lane';
 import { ScenarioDrawer } from './ScenarioDrawer';
 import { Timeline } from './Timeline';
+import { Glyph } from './Glyph';
 import { captions } from '../explain';
 
 export function Arena() {
@@ -149,6 +150,9 @@ export function Arena() {
             ) : null}
           </div>
           <span className="spacer" />
+          <div className="key" aria-label="Job colors">
+            {info.classes.map((c, i) => <span key={i}><Glyph classes={info.classes} cls={i} size={9} />{c.name}</span>)}
+          </div>
           <button className="btn hot" onClick={surge} disabled={surgeBlocked} aria-keyshortcuts="S" title="Add a x4 traffic surge for 10 s (S)">Surge</button>
           <button className="btn" onClick={() => setEditing((e) => !e)} aria-expanded={editing}>{editing ? 'Close' : 'Settings'}</button>
         </div>

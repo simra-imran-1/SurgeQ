@@ -1,5 +1,5 @@
-// Class glyphs: critical = orange circle, protected = blue-white triangle,
-// lowest-value class = grey square, everything else = white diamond.
+// Job tokens: one rounded square for every job, colored by kind: critical = orange,
+// protected = blue, lowest-value class = dim grey, everything else = off-white.
 import type { ClassInfo } from '../engine/abi';
 import { ClassFlag } from '../engine/abi';
 
@@ -15,25 +15,17 @@ export function glyphKind(classes: ClassInfo[], cls: number): GlyphKind {
   return 'normal';
 }
 
-const COLORS: Record<GlyphKind, string> = {
-  critical: 'var(--accent)', protected: 'var(--protected)', low: '#7a7a7a', normal: '#ffffff',
+export const GLYPH_COLORS: Record<GlyphKind, string> = {
+  critical: 'var(--accent)', protected: 'var(--protected)', low: '#55555d', normal: '#e4e4e7',
 };
 
+/** Every job is the same rounded token; only its color says which kind of job it is. */
 export function GlyphShape({ kind, size = 12, x = 0, y = 0, ring = false }: { kind: GlyphKind; size?: number; x?: number; y?: number; ring?: boolean }) {
-  const r = size / 2;
-  const fill = COLORS[kind];
-  const stroke = ring ? 'var(--hot)' : 'none';
-  const sw = ring ? 2 : 0;
-  switch (kind) {
-    case 'critical':
-      return <circle cx={x} cy={y} r={r * 0.9} fill={fill} stroke={stroke} strokeWidth={sw} />;
-    case 'protected':
-      return <polygon points={`${x},${y - r} ${x + r},${y + r * 0.8} ${x - r},${y + r * 0.8}`} fill={fill} stroke={stroke} strokeWidth={sw} />;
-    case 'low':
-      return <rect x={x - r * 0.75} y={y - r * 0.75} width={r * 1.5} height={r * 1.5} fill={fill} stroke={stroke} strokeWidth={sw} />;
-    default:
-      return <polygon points={`${x},${y - r} ${x + r},${y} ${x},${y + r} ${x - r},${y}`} fill={fill} stroke={stroke} strokeWidth={sw} />;
-  }
+  const s = size * 0.9;
+  return (
+    <rect x={x - s / 2} y={y - s / 2} width={s} height={s} rx={s * 0.3} fill={GLYPH_COLORS[kind]}
+      stroke={ring ? 'var(--hot)' : 'none'} strokeWidth={ring ? 2 : 0} />
+  );
 }
 
 export function Glyph({ classes, cls, size = 12 }: { classes: ClassInfo[]; cls: number; size?: number }) {
