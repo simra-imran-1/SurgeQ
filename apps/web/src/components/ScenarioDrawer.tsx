@@ -28,9 +28,9 @@ export function ScenarioDrawer({ settings, info, invalid, onApply }: Props) {
           <input type="number" min={0} value={draft.seed} onChange={(e) => set('seed', Math.max(0, Math.floor(num(e.target.value, 42))))} />
         </label>
         <label className="field">Lanes
-          <select value={draft.policies.length} onChange={(e) => set('policies', Number(e.target.value) === 4 ? [0, 2, 3, 4] : [0, 4])}>
-            <option value={2}>2 policies</option>
-            <option value={4}>4 policies</option>
+          <select value={draft.policies.length} onChange={(e) => set('policies', Number(e.target.value) === 3 ? [0, 1, 4] : [0, 4])}>
+            <option value={2}>FIFO vs SurgeQ</option>
+            <option value={3}>FIFO, Priority, SurgeQ</option>
           </select>
         </label>
         <label className="field">Load (x preset rates)

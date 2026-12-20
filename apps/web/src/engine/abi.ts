@@ -19,6 +19,8 @@ export const Field = {
 export const ClassFlag = { CRITICAL: 1, PROTECTED: 2, COALESCIBLE: 4 } as const;
 
 export const POLICIES = ['FIFO', 'Priority', 'EDF', 'Density', 'SurgeQ'] as const;
+/** Policies offered in the web simulator (EDF and Density stay in the engine and CLI). */
+export const WEB_POLICIES = [0, 1, 4] as const;
 export type PolicyId = 0 | 1 | 2 | 3 | 4;
 
 export const PRESETS = [

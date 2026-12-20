@@ -110,7 +110,7 @@ export function Arena() {
   }
 
   const frames = state.frames;
-  const four = settings.policies.length === 4;
+  const three = settings.policies.length === 3;
   const surgeqLane = settings.policies.indexOf(4);
   const xrayLane = focusLane ?? (surgeqLane >= 0 ? surgeqLane : settings.policies.length - 1);
   // Headline comparison (D7): best lane vs each other lane, in percentage points.
@@ -128,7 +128,7 @@ export function Arena() {
       {!editing && state.invalid && <div className="error" role="alert">Invalid: {state.invalid.field}: {state.invalid.message}</div>}
       {toast && <div className="toast" role="status">{toast}</div>}
 
-      <div className={`lanes ${four ? 'four' : 'two'}`}>
+      <div className={`lanes ${three ? 'three' : 'two'}`}>
         {settings.policies.map((p, lane) => (
           <Lane key={lane} lane={lane} frame={frames[lane]} series={state.series[lane] ?? []} classes={info.classes}
             horizonMs={info.horizonMs} queueCapacity={info.queueCapacity} policy={p}

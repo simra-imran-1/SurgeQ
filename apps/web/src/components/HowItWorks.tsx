@@ -13,8 +13,6 @@ export function HowItWorks() {
         <tbody>
           <tr><td>FIFO</td><td>Oldest job (ring buffer)</td><td>Drop the arriving job</td></tr>
           <tr><td>Priority</td><td>Best class rank, then oldest</td><td>Drop the arriving job</td></tr>
-          <tr><td>EDF</td><td>Earliest deadline (min-heap)</td><td>Drop the arriving job</td></tr>
-          <tr><td>Density</td><td>Highest value / estimated service (max-heap)</td><td>Drop the arriving job</td></tr>
           <tr><td>SurgeQ</td><td>Urgent critical jobs by deadline; otherwise highest aged density</td>
             <td>Evict the lowest-ranked unprotected job if the newcomer outranks it; protected jobs wait in a bounded pending buffer</td></tr>
         </tbody>

@@ -54,7 +54,7 @@ label.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; 
 /* ---------- lanes ---------- */
 .lanes { display: grid; gap: 14px; margin-top: 14px; }
 .lanes.two { grid-template-columns: 1fr 1fr; }
-.lanes.four { grid-template-columns: 1fr 1fr; }
+.lanes.three { grid-template-columns: repeat(3, 1fr); }
 .panel {
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-panel);
   padding: 14px 16px; box-shadow: var(--shadow); min-width: 0;
@@ -214,7 +214,7 @@ dl.kv dd { margin: 0; font-family: var(--mono); }
   .steps, .uses { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 1250px) {
-  .lanes.two, .lanes.four { grid-template-columns: 1fr; }
+  .lanes.two, .lanes.three { grid-template-columns: 1fr; }
   .bottom { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {

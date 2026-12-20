@@ -43,7 +43,7 @@ function sanitize(x: unknown): Settings | null {
   if (!x || typeof x !== 'object') return null;
   const s = { ...DEFAULT_SETTINGS, ...(x as Partial<Settings>) };
   if (s.v !== 1 || ![0, 1, 2].includes(s.preset)) return null;
-  if (!Array.isArray(s.policies) || ![2, 4].includes(s.policies.length) || s.policies.some((p) => ![0, 1, 2, 3, 4].includes(p))) return null;
+  if (!Array.isArray(s.policies) || ![2, 3].includes(s.policies.length) || s.policies.some((p) => ![0, 1, 4].includes(p))) return null;
   if (!Number.isSafeInteger(s.seed) || s.seed < 0) return null;
   if (!Array.isArray(s.surges) || s.surges.length > 4) return null;
   return s;

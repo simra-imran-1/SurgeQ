@@ -1,5 +1,5 @@
 import type { ClassInfo, Frame, PolicyId, SeriesPoint } from '../engine/abi';
-import { Outcome, POLICIES } from '../engine/abi';
+import { Outcome, POLICIES, WEB_POLICIES } from '../engine/abi';
 import { int, pct } from '../format';
 import { Glyph } from './Glyph';
 import { Sparkline } from './Sparkline';
@@ -29,7 +29,7 @@ export function Lane({ lane, frame, series, classes, horizonMs, queueCapacity, p
         <label>
           <span className="sr-only">Policy for lane {lane + 1}</span>
           <select value={policy} onChange={(e) => onPolicy(Number(e.target.value) as PolicyId)}>
-            {POLICIES.map((p, i) => <option key={p} value={i}>{p}</option>)}
+            {WEB_POLICIES.map((i) => <option key={i} value={i}>{POLICIES[i]}</option>)}
           </select>
         </label>
         <div className="score">
