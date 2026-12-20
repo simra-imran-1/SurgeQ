@@ -59,7 +59,6 @@ export function Timeline({ info, t, playing, speed, explain, onExplain, onPlay, 
     window.addEventListener('mousedown', onClick);
     return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('mousedown', onClick); };
   }, []);
-  const inSurge = info.phases.some((p) => now >= p.startMs && now < p.endMs);
   return (
     <section className="timeline" aria-label="Timeline">
       <div className="transport">
@@ -100,7 +99,6 @@ export function Timeline({ info, t, playing, speed, explain, onExplain, onPlay, 
             }} />
         </div>
         <span className="num clock">{clock(now)}<span className="faint"> / {clock(H)}</span></span>
-        {inSurge && <span className="surge-tag">surge</span>}
         <div className="help" ref={helpRef}>
           <button className="icon-btn" aria-label="Keyboard shortcuts" aria-expanded={help} title="Keyboard shortcuts (?)" onClick={() => setHelp((h) => !h)}>?</button>
           {help && (

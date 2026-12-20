@@ -73,13 +73,13 @@ export function Arena() {
 
   const surge = useCallback(() => {
     if (!info || surgeBlocked) {
-      setToast('A surge is already running here.');
+      setToast('Surge already running');
       return;
     }
     const start = Math.round(state.t / 10) * 10;
     const s = { ...settings, surges: [...settings.surges, { startMs: start, endMs: Math.min(info.horizonMs, start + 10000), multiplierPermille: 4000 }] };
     apply(s, true);
-    setToast(`Surge x4 added at ${(start / 1000).toFixed(1)} s`);
+    setToast('Surge added');
   }, [info, surgeBlocked, settings, state.t, apply]);
 
   // Keyboard: Space/P play-pause, S surge (not while typing).
@@ -130,34 +130,31 @@ export function Arena() {
     <div className="arena">
       <div className="mobile-note">
         <h1>Open SurgeQ on a laptop</h1>
-        <p className="muted">The simulator shows several queues side by side and needs a wider screen. The home page and How it works read fine here.</p>
         <a className="btn primary lg" href="#/">Back to home</a>
       </div>
       <div className="arena-body">
         <div className="arena-head">
           <h1>{PRESETS[settings.preset].name}</h1>
+          <div className="compare" aria-label="Comparison">
+            {started ? (
+              <>
+                <span className="who-best">{POLICIES[settings.policies[best]]}</span>
+                {frames.map((f, i) => i === best ? null : (
+                  <span key={i} className="vs">
+                    <span className="gap">+{((frames[best].valuePpm - f.valuePpm) / 10000).toFixed(1)} pp</span>
+                    <span className="muted">vs {POLICIES[settings.policies[i]]}</span>
+                  </span>
+                ))}
+              </>
+            ) : null}
+          </div>
           <span className="spacer" />
-          <button className="btn hot" onClick={surge} disabled={surgeBlocked} aria-keyshortcuts="S" title="Add a x4 traffic surge for 10 s at the current time (S)">Surge</button>
+          <button className="btn hot" onClick={surge} disabled={surgeBlocked} aria-keyshortcuts="S" title="Add a x4 traffic surge for 10 s (S)">Surge</button>
           <button className="btn" onClick={() => setEditing((e) => !e)} aria-expanded={editing}>{editing ? 'Close' : 'Settings'}</button>
         </div>
         {editing && <ScenarioDrawer key={JSON.stringify(settings)} settings={settings} info={info} invalid={state.invalid} onApply={(s) => { apply(s); }} />}
         {!editing && state.invalid && <div className="error" role="alert">Invalid: {state.invalid.field}: {state.invalid.message}</div>}
         {toast && <div className="toast" role="status">{toast}</div>}
-
-        <section className="compare" aria-label="Comparison" aria-live="off">
-          {started ? (
-            <>
-              <span className="who-best">{POLICIES[settings.policies[best]]}</span>
-              <span className="muted">keeps more value than</span>
-              {frames.map((f, i) => i === best ? null : (
-                <span key={i} className="vs">
-                  <span>{POLICIES[settings.policies[i]]}</span>
-                  <span className="gap">+{((frames[best].valuePpm - f.valuePpm) / 10000).toFixed(1)} pp</span>
-                </span>
-              ))}
-            </>
-          ) : <span className="muted">Every lane gets exactly the same traffic. Press Play and watch where they split.</span>}
-        </section>
 
         <div className={`lanes n${settings.policies.length}`}>
           {settings.policies.map((p, lane) => (

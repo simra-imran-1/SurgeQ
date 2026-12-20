@@ -32,7 +32,6 @@ export function Lane({ lane, frame, series, classes, horizonMs, queueCapacity, p
   const depth = f ? f.ready + f.retryWait : 0;
   const heat = Math.min(1, depth / Math.max(1, queueCapacity));
   const o = (k: number) => (f ? f.outcomes[k] : 0);
-  const started = !!f && f.offered > 0;
   const latest = captions?.[0]?.id ?? -1;
   const tokens = useFlip<HTMLDivElement>(f);
   const counts: [string, number, boolean][] = [
@@ -67,7 +66,6 @@ export function Lane({ lane, frame, series, classes, horizonMs, queueCapacity, p
             <span>Queue <span className="num">{depth}</span><span className="faint">/{queueCapacity}</span>
               {f && f.pending > 0 && <> · waiting <span className="num">{f.pending}</span></>}
               {f && f.retryWait > 0 && <> · retrying <span className="num">{f.retryWait}</span></>}</span>
-            <span className="faint">next served first →</span>
           </div>
           <div className="depthbar"><div style={{ width: `${heat * 100}%` }} /></div>
           <div className="tokens" role="list" aria-label="Queued jobs, next to be served first" ref={tokens}>
@@ -78,7 +76,6 @@ export function Lane({ lane, frame, series, classes, horizonMs, queueCapacity, p
               </button>
             ))}
             {f && f.ready > f.queue.length && <span className="faint more">+{f.ready - f.queue.length}</span>}
-            {!started && <span className="empty">Press Play to send traffic</span>}
           </div>
         </div>
         <div className={`workers${(f?.workers ?? 0) > 4 ? ' many' : ''}`} aria-label="Workers">
@@ -89,7 +86,7 @@ export function Lane({ lane, frame, series, classes, horizonMs, queueCapacity, p
               <button key={i} className={cls} disabled={!w.busy} onClick={() => w.busy && onInspect(w.jobId)}
                 title={w.busy ? `Worker ${i + 1}: job #${w.jobId}` : w.enabled ? `Worker ${i + 1}: idle` : `Worker ${i + 1}: offline`}
                 aria-label={w.busy ? `Worker ${i + 1} running job ${w.jobId}` : `Worker ${i + 1} ${w.enabled ? 'idle' : 'offline'}`}>
-                {w.busy ? <Glyph classes={classes} cls={w.cls} size={14} /> : <span className="faint idle">{w.enabled ? 'idle' : 'off'}</span>}
+                {w.busy && <Glyph classes={classes} cls={w.cls} size={14} />}
                 <div className="prog" style={{ width: `${prog * 100}%` }} />
               </button>
             );
@@ -97,9 +94,8 @@ export function Lane({ lane, frame, series, classes, horizonMs, queueCapacity, p
         </div>
       </div>
 
-      {captions && (
+      {captions && captions.length > 0 && (
         <ol className="captions" aria-live="polite" aria-label="Latest decisions">
-          {captions.length === 0 && <li className="faint">Decisions will be explained here as they happen.</li>}
           {captions.map((c, i) => (
             <li key={c.key} className={`cap-${c.tone}${i ? ' old' : ''}`}>
               <span className="t num">{(c.time / 1000).toFixed(2)}s</span>
@@ -115,7 +111,7 @@ export function Lane({ lane, frame, series, classes, horizonMs, queueCapacity, p
         <span><b className="num">{f && f.hasLatency ? `${int(f.p95)} ms` : '–'}</b> p95 latency</span>
       </div>
       <div className="counts">
-        {counts.filter(([, n], i) => i < 4 || n > 0).map(([k, n, bad]) => (
+        {counts.filter(([, n], i) => i < 4 && (i === 0 || n > 0)).map(([k, n, bad]) => (
           <span key={k} className={bad && n > 0 ? 'bad' : undefined}>{k} <b className="num">{int(n)}</b></span>
         ))}
       </div>
@@ -123,7 +119,6 @@ export function Lane({ lane, frame, series, classes, horizonMs, queueCapacity, p
       <details className="breakdown">
         <summary>Details</summary>
         <Sparkline points={series} horizonMs={horizonMs} queueCapacity={queueCapacity} now={f?.now ?? 0} />
-        <div className="legend-inline"><span><i className="sw-depth" /> queue depth</span><span><i className="sw-value" /> value delivered so far</span></div>
         <table className="classes">
           <thead>
             <tr><th>class</th><th>offered</th><th>on time</th><th>late</th><th>shed</th><th>expired</th><th>other</th><th>in flight</th></tr>

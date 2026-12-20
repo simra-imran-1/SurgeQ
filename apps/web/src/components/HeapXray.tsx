@@ -19,18 +19,16 @@ export function HeapXray({ frame, classes, onInspect, selected }: Props) {
     return { x: ((i - first + 0.5) / slots) * W, y: 22 + level * levelH };
   };
   const policy = frame ? POLICIES[frame.policy] : '';
-  const heapName = !frame ? '' : frame.policy === 0 ? 'Deadline min-heap (FIFO itself uses a ring buffer)'
-    : frame.policy === 2 ? 'Min-heap by deadline'
-    : frame.policy === 1 ? 'Min-heap by class rank, then arrival'
-    : frame.policy === 3 ? 'Max-heap by value per ms'
-    : 'Max-heap by aged value per ms';
+  const heapName = !frame ? '' : frame.policy === 0 ? 'Deadline min-heap'
+    : frame.policy === 1 ? 'Priority min-heap'
+    : frame.policy === 2 ? 'Deadline min-heap'
+    : 'Value max-heap';
   return (
     <section className="heap" aria-label={`Heap X-ray: ${policy}`}>
-      <div className="muted sub">{heapName} · top {Math.min(31, main.length)} of {frame?.ready ?? 0}</div>
+      <div className="muted sub">{heapName}</div>
       {frame?.policy === 4 && (
         <div className="row" style={{ fontSize: 12, marginBottom: 6 }}>
-          <span className="muted">Urgent lane:</span>
-          {urgent.length === 0 && <span className="faint">empty</span>}
+          {urgent.length > 0 && <span className="muted">Urgent:</span>}
           {urgent.map((u) => (
             <button key={u.id} className="btn small" onClick={() => onInspect(u.id)}>#{u.id}</button>
           ))}
@@ -56,7 +54,6 @@ export function HeapXray({ frame, classes, onInspect, selected }: Props) {
             </g>
           );
         })}
-        {main.length === 0 && <text x={W / 2} y={H / 2} textAnchor="middle" fill="#7a7a83">no jobs waiting</text>}
       </svg>
     </section>
   );

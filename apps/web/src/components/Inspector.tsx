@@ -12,7 +12,7 @@ export function Inspector({ records, classes, policies, onClose }: Props) {
   if (!records || records.length === 0) {
     return (
       <section aria-label="Job inspector">
-        <p className="muted">Click any job (a queue token, a worker, a heap node or an event) to follow it under each policy.</p>
+        <p className="muted">Click a job to inspect it.</p>
       </section>
     );
   }
