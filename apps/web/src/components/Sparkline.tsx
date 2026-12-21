@@ -1,4 +1,4 @@
-// Two-series chart per lane: value delivered so far (%) and queue depth.
+// Two-series chart per lane: value captured so far (%) and queue depth.
 import type { SeriesPoint } from '../engine/abi';
 
 interface Props { points: SeriesPoint[]; horizonMs: number; queueCapacity: number; now: number }
@@ -17,10 +17,10 @@ export function Sparkline({ points, horizonMs, queueCapacity, now }: Props) {
   const depthArea = `${path((p) => depthY(p.depth))}L${x(points[points.length - 1].time)},${H}L0,${H}Z`;
   return (
     <svg className="spark" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img"
-      aria-label="Queue depth (orange area) and cumulative value delivered (mint line) over time">
-      <path d={depthArea} fill="rgba(255,75,31,0.28)" />
+      aria-label="Queue depth (orange area) and cumulative value captured (green line) over time">
+      <path d={depthArea} fill="rgba(224,90,51,0.3)" />
       <path d={path(valueY)} fill="none" stroke="var(--good)" strokeWidth={1.6} vectorEffect="non-scaling-stroke" />
-      <line x1={x(now)} x2={x(now)} y1={0} y2={H} stroke="#55555c" strokeDasharray="2 3" vectorEffect="non-scaling-stroke" />
+      <line x1={x(now)} x2={x(now)} y1={0} y2={H} stroke="#6b6963" strokeDasharray="2 3" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }

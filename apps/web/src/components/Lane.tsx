@@ -1,6 +1,6 @@
 import type { ClassInfo, Frame, PolicyId, SeriesPoint } from '../engine/abi';
 import { Outcome, POLICIES, WEB_POLICIES } from '../engine/abi';
-import type { Caption } from '../explain';
+import type { Line } from '../explain';
 import { int, pct } from '../format';
 import { useFlip, useTween } from '../motion';
 import { Glyph } from './Glyph';
@@ -14,8 +14,7 @@ interface Props {
   horizonMs: number;
   queueCapacity: number;
   policy: PolicyId;
-  captions: Caption[] | null;
-  surging: boolean;
+  captions: Line[] | null;
   onPolicy: (p: PolicyId) => void;
   onInspect: (id: number) => void;
   selected: number | null;
@@ -27,26 +26,25 @@ function Score({ ppm }: { ppm: number | null }) {
   return <div className="big" data-value={ppm === null ? '' : pct(ppm)}>{ppm === null ? '–' : pct(Math.round(v))}</div>;
 }
 
-export function Lane({ lane, frame, series, classes, horizonMs, queueCapacity, policy, captions, surging, onPolicy, onInspect, selected }: Props) {
+export function Lane({ lane, frame, series, classes, horizonMs, queueCapacity, policy, captions, onPolicy, onInspect, selected }: Props) {
   const f = frame;
   const depth = f ? f.ready + f.retryWait : 0;
   const heat = Math.min(1, depth / Math.max(1, queueCapacity));
   const o = (k: number) => (f ? f.outcomes[k] : 0);
   const latest = captions?.[0]?.id ?? -1;
   const tokens = useFlip<HTMLDivElement>(f);
-  const counts: [string, number, boolean][] = [
-    ['on time', o(Outcome.OnTime), false],
-    ['late', o(Outcome.Late), true],
-    ['shed', o(Outcome.ShedIncoming) + o(Outcome.ShedResident), true],
-    ['expired', o(Outcome.ExpiredActual) + o(Outcome.ExpiredPredicted), true],
-    ['dead letter', o(Outcome.DeadLetter), true],
-    ['rejected', o(Outcome.RejectedProducer) + o(Outcome.ProducerTimeout), true],
-    ['merged', o(Outcome.Coalesced) + o(Outcome.Duplicate), false],
-    ['promoted', f?.promotions ?? 0, false],
+  const counts: [string, number, '' | 'warn' | 'bad'][] = [
+    ['on time', o(Outcome.OnTime), ''],
+    ['late', o(Outcome.Late), 'warn'],
+    ['shed', o(Outcome.ShedIncoming) + o(Outcome.ShedResident), 'bad'],
+    ['expired', o(Outcome.ExpiredActual) + o(Outcome.ExpiredPredicted), 'bad'],
+    ['dead letter', o(Outcome.DeadLetter), 'bad'],
+    ['rejected', o(Outcome.RejectedProducer) + o(Outcome.ProducerTimeout), 'bad'],
+    ['merged', o(Outcome.Coalesced) + o(Outcome.Duplicate), ''],
+    ['promoted', f?.promotions ?? 0, ''],
   ];
   return (
-    <section className={`panel lane${surging ? ' surging' : ''}`} aria-label={`Lane ${lane + 1}: ${POLICIES[policy]}`}>
-      <div className="heat" style={{ opacity: heat }} />
+    <section className="panel lane" aria-label={`Lane ${lane + 1}: ${POLICIES[policy]}`}>
       <div className="lane-top">
         <label>
           <span className="sr-only">Policy for lane {lane + 1}</span>
@@ -56,14 +54,14 @@ export function Lane({ lane, frame, series, classes, horizonMs, queueCapacity, p
         </label>
         <div className="score">
           <Score ppm={f && f.eligibleValue > 0 ? f.valuePpm : null} />
-          <div className="lbl">value delivered</div>
+          <div className="lbl">value captured</div>
         </div>
       </div>
 
       <div className="flow">
         <div className="queuebox">
           <div className="meta">
-            <span>Queue <span className="num">{depth}</span><span className="faint">/{queueCapacity}</span>
+            <span>Queue <span className="num">{depth}/{queueCapacity}</span>
               {f && f.pending > 0 && <> · waiting <span className="num">{f.pending}</span></>}
               {f && f.retryWait > 0 && <> · retrying <span className="num">{f.retryWait}</span></>}</span>
           </div>
@@ -95,14 +93,13 @@ export function Lane({ lane, frame, series, classes, horizonMs, queueCapacity, p
       </div>
 
       {captions && captions.length > 0 && (
-        <ol className="captions" aria-live="polite" aria-label="Latest decisions">
+        <div className="log captions" aria-live="polite" aria-label="Latest decisions">
           {captions.map((c, i) => (
-            <li key={c.key} className={`cap-${c.tone}${i ? ' old' : ''}`}>
-              <span className="t num">{(c.time / 1000).toFixed(2)}s</span>
-              <button className="link" onClick={() => onInspect(c.id)}>{c.text}</button>
-            </li>
+            <button key={c.key} className={`log-line tone-${c.tone}${i ? ' old' : ''}`} onClick={() => onInspect(c.id)}>
+              <span className="log-text">{c.text}</span><span className="log-t">{(c.time / 1000).toFixed(2)}s</span>
+            </button>
           ))}
-        </ol>
+        </div>
       )}
 
       <div className="stats">
@@ -111,8 +108,8 @@ export function Lane({ lane, frame, series, classes, horizonMs, queueCapacity, p
         <span><b className="num">{f && f.hasLatency ? `${int(f.p95)} ms` : '–'}</b> p95 latency</span>
       </div>
       <div className="counts">
-        {counts.filter(([, n], i) => i < 4 && (i === 0 || n > 0)).map(([k, n, bad]) => (
-          <span key={k} className={bad && n > 0 ? 'bad' : undefined}>{k} <b className="num">{int(n)}</b></span>
+        {counts.filter(([, n], i) => i < 4 && (i === 0 || n > 0)).map(([k, n, tone]) => (
+          <span key={k} className={tone && n > 0 ? tone : undefined}>{k} <b className="num">{int(n)}</b></span>
         ))}
       </div>
 

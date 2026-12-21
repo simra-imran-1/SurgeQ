@@ -1,34 +1,29 @@
 /* Theme tokens. Swapping the theme means editing this file only. */
 :root {
-  /* Surfaces: one cool-grey ladder. */
-  --bg: #0a0a0b;
-  --surface: #111113;
-  --surface-2: #18181b;
-  --surface-3: #202024;
-  --border: #1f1f22;
-  --border-strong: #2e2e33;
+  /* Warm charcoal surfaces */
+  --bg: #141413;
+  --surface: #1b1b19;
+  --surface-2: #222220;
+  --surface-3: #2a2a27;
+  --border: #2e2e2b;
+  --border-strong: #3a3936;
   /* Text */
-  --fg: #ededed;
-  --muted: #8b8b93;
-  --faint: #7a7a83;
-  /* Meaning: orange = pressure and loss (and the brand), mint = good outcome, amber = capacity change. */
-  --accent: #ff4b1f;
-  --hot: #ff3b14;
-  --bad: #ff7a59;
-  --good: #5eead4;
-  --warn: #fbbf24;
-  --protected: #60a5fa;
-  /* Type: Syne for headlines and scores, Inter for text, Syne Mono for data. */
-  --display: "Syne Variable", Syne, "Segoe UI", system-ui, sans-serif;
+  --fg: #ecebe6;
+  --muted: #9c9a92;
+  --faint: #6b6963;
+  /* Accents: data and status only */
+  --accent: #e05a33;   /* dispatch, critical, surge, loss */
+  --good: #3ba578;     /* on time, positive delta */
+  --warn: #d49a3a;     /* late, capacity change */
+  --protected: #6f9fd8;
+  /* Type */
   --font: "Inter Variable", Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
-  --mono: "Syne Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
-  /* Type scale (px): 12 14 16 20 28 44 64 */
-  --fs-xs: 12px; --fs-sm: 14px; --fs-md: 16px; --fs-lg: 20px; --fs-xl: 28px; --fs-2xl: 44px; --fs-3xl: 64px;
-  /* Spacing: 8 px grid */
+  --mono: "IBM Plex Mono", "JetBrains Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
+  --fs-xs: 12px; --fs-sm: 13px; --fs-md: 15px; --fs-lg: 18px; --fs-xl: 24px; --fs-2xl: 36px; --fs-3xl: 56px;
+  /* Spacing (8 px grid) and radii */
   --s1: 8px; --s2: 16px; --s3: 24px; --s4: 32px; --s6: 48px; --s8: 64px;
-  --radius-control: 8px;
-  --radius-panel: 16px;
+  --r-panel: 6px;
+  --r-inner: 4px;
   --ease: cubic-bezier(.2, .8, .2, 1);
-  --shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 16px 40px rgba(0, 0, 0, 0.4);
   color-scheme: dark;
 }

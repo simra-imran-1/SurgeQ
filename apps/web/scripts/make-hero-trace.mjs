@@ -35,7 +35,7 @@ for (let t = 0; t <= horizon; t += STEP) {
     const q = w[i++];
     const queue = [];
     for (let k = 0; k < q && k < QUEUE_SHOWN; k++) queue.push([w[i + 2 * k], w[i + 2 * k + 1] & 0xff]);
-    // v: value delivered (per mille), d: ready + retrying, w: worker class or -1 idle / -2 off, q: [id, class]
+    // v: value captured (per mille), d: ready + retrying, w: worker class or -1 idle / -2 off, q: [id, class]
     lanes[lane].push({ v: w[22] > 0 || w[21] > 0 ? Math.round(w[12] / 1000) : -1, d: w[5] + w[8], w: busy, q: queue });
   }
 }

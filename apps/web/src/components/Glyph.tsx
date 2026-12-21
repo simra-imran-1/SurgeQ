@@ -16,14 +16,14 @@ export function glyphKind(classes: ClassInfo[], cls: number): GlyphKind {
 }
 
 export const GLYPH_COLORS: Record<GlyphKind, string> = {
-  critical: 'var(--accent)', protected: 'var(--protected)', low: '#55555d', normal: '#e4e4e7',
+  critical: 'var(--accent)', protected: 'var(--protected)', low: '#6b6963', normal: '#ecebe6',
 };
 
 /** Every job is the same rounded token; only its color says which kind of job it is. */
 export function GlyphShape({ kind, size = 12, x = 0, y = 0, ring = false }: { kind: GlyphKind; size?: number; x?: number; y?: number; ring?: boolean }) {
   const s = size * 0.9;
   return (
-    <rect x={x - s / 2} y={y - s / 2} width={s} height={s} rx={s * 0.3} fill={GLYPH_COLORS[kind]}
+    <rect x={x - s / 2} y={y - s / 2} width={s} height={s} rx={Math.min(2, s * 0.2)} fill={GLYPH_COLORS[kind]}
       stroke={ring ? 'var(--hot)' : 'none'} strokeWidth={ring ? 2 : 0} />
   );
 }

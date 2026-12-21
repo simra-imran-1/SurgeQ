@@ -10,7 +10,7 @@ interface Props { frame: Frame | undefined; classes: ClassInfo[]; onInspect: (id
 export function HeapXray({ frame, classes, onInspect, selected }: Props) {
   const urgent = frame?.heap.filter((h) => h.urgent) ?? [];
   const main = frame?.heap.filter((h) => !h.urgent) ?? [];
-  const W = 640, levelH = 54, levels = 5;
+  const W = 640, levelH = 62, levels = 5;
   const H = levels * levelH + 10;
   const pos = (i: number) => {
     const level = Math.floor(Math.log2(i + 1));
@@ -25,7 +25,7 @@ export function HeapXray({ frame, classes, onInspect, selected }: Props) {
     : 'Value max-heap';
   return (
     <section className="heap" aria-label={`Heap X-ray: ${policy}`}>
-      <div className="muted sub">{heapName}</div>
+      <div className="muted sub">{heapName} · nodes: value pts, job id</div>
       {frame?.policy === 4 && (
         <div className="row" style={{ fontSize: 12, marginBottom: 6 }}>
           {urgent.length > 0 && <span className="muted">Urgent:</span>}
@@ -38,7 +38,7 @@ export function HeapXray({ frame, classes, onInspect, selected }: Props) {
         {main.map((_, i) => {
           if (i === 0) return null;
           const p = pos(i), q = pos(Math.floor((i - 1) / 2));
-          return <line key={`l${i}`} x1={q.x} y1={q.y} x2={p.x} y2={p.y} stroke="#2a2a30" />;
+          return <line key={`l${i}`} x1={q.x} y1={q.y} x2={p.x} y2={p.y} stroke="#57554f" strokeWidth={1.2} />;
         })}
         {main.map((n, i) => {
           const p = pos(i);
@@ -47,10 +47,11 @@ export function HeapXray({ frame, classes, onInspect, selected }: Props) {
             <g key={n.id} className="node" transform={`translate(${p.x},${p.y})`} tabIndex={0} role="button"
               aria-label={`Heap index ${i}: job ${n.id}, ${classes[n.cls]?.name ?? ''}`}
               onClick={() => onInspect(n.id)} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onInspect(n.id)}>
-              <circle className="bg" r={15} fill="#0e0e10" stroke={sel ? 'var(--accent)' : i === 0 ? 'var(--fg)' : '#38383f'} strokeWidth={sel || i === 0 ? 2 : 1} />
-              <GlyphShape kind={glyphKind(classes, n.cls)} size={10} y={-3} />
-              <text y={11} textAnchor="middle" fontSize={8} fill="#9a9aa3" fontFamily="var(--mono)">#{n.id}</text>
-              <text y={-19} textAnchor="middle" fontSize={8} fill="#6e6e78" fontFamily="var(--mono)">[{i}]</text>
+              <rect className="bg" x={-17} y={-15} width={34} height={30} rx={4} fill="#222220" stroke={sel ? 'var(--accent)' : i === 0 ? 'var(--fg)' : '#3a3936'} strokeWidth={sel || i === 0 ? 1.5 : 1} />
+              <GlyphShape kind={glyphKind(classes, n.cls)} size={6} x={-9} y={-6} />
+              <text x={-3} y={-3.5} fontSize={7.5} fill="var(--fg)" fontFamily="var(--mono)">{classes[n.cls]?.value ?? ''}</text>
+              <text y={9} textAnchor="middle" fontSize={7.5} fill="#9c9a92" fontFamily="var(--mono)">#{n.id}</text>
+              <text y={-19} textAnchor="middle" fontSize={7.5} fill="#6b6963" fontFamily="var(--mono)">[{i}]</text>
             </g>
           );
         })}

@@ -50,7 +50,7 @@ export function HowItWorks() {
 
       <h2>What the numbers mean</h2>
       <ul>
-        <li><b>Value delivered</b>: points of jobs finished by their deadline / points offered, excluding duplicates and jobs replaced by coalescing.</li>
+        <li><b>Value captured</b>: points of jobs finished by their deadline / points offered, excluding duplicates and jobs replaced by coalescing.</li>
         <li><b>Deadline hits</b>: jobs finished by their deadline / jobs offered (same exclusions).</li>
         <li><b>Late</b> jobs finished but earned nothing. <b>Shed</b> jobs were dropped for space. <b>Dead letter</b> jobs failed and ran out of retries or time.</li>
         <li><b>p95 latency</b> comes from a log-bucket histogram, so it is an approximate upper edge (within 12.5%).</li>

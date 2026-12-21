@@ -125,7 +125,6 @@ export function Arena() {
   // Headline comparison (D7): best lane vs each other lane, in percentage points.
   const best = frames.length ? frames.reduce((b, f, i) => (f.valuePpm > frames[b].valuePpm ? i : b), 0) : 0;
   const started = frames.length > 1 && frames[best].eligibleValue > 0;
-  const surging = info.phases.some((p) => state.t >= p.startMs && state.t < p.endMs);
 
   return (
     <div className="arena">
@@ -153,7 +152,7 @@ export function Arena() {
           <div className="key" aria-label="Job colors">
             {info.classes.map((c, i) => <span key={i}><Glyph classes={info.classes} cls={i} size={9} />{c.name}</span>)}
           </div>
-          <button className="btn hot" onClick={surge} disabled={surgeBlocked} aria-keyshortcuts="S" title="Add a x4 traffic surge for 10 s (S)">Surge</button>
+          <button className="btn surge-btn" onClick={surge} disabled={surgeBlocked} aria-keyshortcuts="S" title="Add a x4 traffic surge for 10 s (S)"><i className="dot" />Surge</button>
           <button className="btn" onClick={() => setEditing((e) => !e)} aria-expanded={editing}>{editing ? 'Close' : 'Settings'}</button>
         </div>
         {editing && <ScenarioDrawer key={JSON.stringify(settings)} settings={settings} info={info} invalid={state.invalid} onApply={(s) => { apply(s); }} />}
@@ -164,7 +163,7 @@ export function Arena() {
           {settings.policies.map((p, lane) => (
             <Lane key={lane} lane={lane} frame={frames[lane]} series={state.series[lane] ?? []} classes={info.classes}
               horizonMs={info.horizonMs} queueCapacity={info.queueCapacity} policy={p}
-              captions={explain ? captions(frames[lane], info.classes) : null} surging={surging}
+              captions={explain ? captions(frames[lane], info.classes) : null}
               onPolicy={(np) => setPolicy(lane, np)} onInspect={onInspect} selected={selected} />
           ))}
         </div>

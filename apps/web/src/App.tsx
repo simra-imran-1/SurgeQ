@@ -23,7 +23,7 @@ export function App() {
   return (
     <>
       <header className="topbar">
-        <a className="brand" href="#/"><Logo /> SurgeQ</a>
+        <a className="brand" href="#/"><Logo size={22} /><span>SurgeQ</span></a>
         <nav className="nav" aria-label="Main">
           <a href="#/" aria-current={cur('home')}>Home</a>
           <a href="#/arena" aria-current={cur('arena')}>Simulator</a>

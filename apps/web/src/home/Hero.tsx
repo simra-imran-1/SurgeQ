@@ -35,7 +35,7 @@ export function Hero() {
   const t = i * trace.stepMs;
   const surge = t >= 15000 && t < 30000;
   return (
-    <div className={`hero-card${surge ? ' surging' : ''}`} aria-label="Live preview: FIFO and SurgeQ on the same 60 s of emergency dispatch traffic">
+    <div className="hero-card" aria-label="Live preview: FIFO and SurgeQ on the same 60 s of emergency dispatch traffic">
       <div className="hero-card-top">
         <span className="num cap">{(t / 1000).toFixed(0).padStart(2, '0')} s</span>
         {surge && <b className="surge-tag">surge</b>}
