@@ -2,7 +2,6 @@ import type { ClassInfo, Frame, PolicyId, SeriesPoint } from '../engine/abi';
 import { Outcome, POLICIES, WEB_POLICIES } from '../engine/abi';
 import type { Line } from '../explain';
 import { int, pct } from '../format';
-import { useFlip, useTween } from '../motion';
 import { Glyph } from './Glyph';
 import { Sparkline } from './Sparkline';
 
@@ -21,9 +20,8 @@ interface Props {
 }
 
 function Score({ ppm }: { ppm: number | null }) {
-  const v = useTween(ppm ?? 0);
-  // data-value holds the exact engine number (the smoke test reads it); the text eases towards it.
-  return <div className="big" data-value={ppm === null ? '' : pct(ppm)}>{ppm === null ? '–' : pct(Math.round(v))}</div>;
+  // data-value holds the exact engine number; the smoke test reads it.
+  return <div className="big num" data-value={ppm === null ? '' : pct(ppm)}>{ppm === null ? '–' : pct(ppm)}</div>;
 }
 
 export function Lane({ lane, frame, series, classes, horizonMs, queueCapacity, policy, captions, onPolicy, onInspect, selected }: Props) {
@@ -32,7 +30,6 @@ export function Lane({ lane, frame, series, classes, horizonMs, queueCapacity, p
   const heat = Math.min(1, depth / Math.max(1, queueCapacity));
   const o = (k: number) => (f ? f.outcomes[k] : 0);
   const latest = captions?.[0]?.id ?? -1;
-  const tokens = useFlip<HTMLDivElement>(f);
   const counts: [string, number, '' | 'warn' | 'bad'][] = [
     ['on time', o(Outcome.OnTime), ''],
     ['late', o(Outcome.Late), 'warn'],
@@ -66,9 +63,9 @@ export function Lane({ lane, frame, series, classes, horizonMs, queueCapacity, p
               {f && f.retryWait > 0 && <> · retrying <span className="num">{f.retryWait}</span></>}</span>
           </div>
           <div className="depthbar"><div style={{ width: `${heat * 100}%` }} /></div>
-          <div className="tokens" role="list" aria-label="Queued jobs, next to be served first" ref={tokens}>
+          <div className="tokens" role="list" aria-label="Queued jobs, next to be served first">
             {f?.queue.map((q) => (
-              <button key={q.id} data-key={q.id} role="listitem" className={`token${selected === q.id ? ' sel' : ''}${latest === q.id ? ' just' : ''}`}
+              <button key={q.id} role="listitem" className={`token${selected === q.id ? ' sel' : ''}${latest === q.id ? ' just' : ''}`}
                 title={`#${q.id} ${classes[q.cls]?.name ?? ''}`} aria-label={`Job ${q.id}, ${classes[q.cls]?.name ?? ''}`} onClick={() => onInspect(q.id)}>
                 <Glyph classes={classes} cls={q.cls} size={11} />
               </button>
